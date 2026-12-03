@@ -40,10 +40,6 @@ button:disabled{opacity:.55}
 .listitem:last-child{border:0}
 small{color:var(--muted)}
 .pill{display:inline-block;background:#e7f0e8;color:var(--green);padding:4px 8px;border-radius:20px;font-size:12px}
-.material-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.material-option{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#f8fbf8;font-size:13px}
-.material-option input{width:18px;height:18px;margin:0}
-@media(max-width:420px){.material-grid{grid-template-columns:1fr}}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -105,17 +101,6 @@ const classes=[
  ["praremaja","Praremaja"],
  ["remaja","Remaja"],
  ["pranikah","Pranikah"]
-];
-
-const materialOptions=[
- "Menulis / Makna",
- "Bacaan",
- "Hafalan Surat",
- "Hafalan Doa",
- "Hafalan Dalil",
- "29 Karakter",
- "Praktik Ibadah",
- "Materi Lainnya"
 ];
 
 const $=id=>document.getElementById(id);
@@ -342,107 +327,243 @@ async function attendanceView(){
 }
 
 async function reportFormView(){
- const c=profile.classId;
- const month=monthNow();
- const snap=await getDocs(query(
-  collection(db,"monthlyReports"),
-  where("classId","==",c),
-  where("month","==",month)
- ));
-
- const data=snap.empty?{}:snap.docs[0].data();
- const selected=Array.isArray(data.materialCategories)?data.materialCategories:[];
-
- const checks=materialOptions.map((name,i)=>
- `<label class="material-option">
- <input type="checkbox" class="materialCheck" value="${esc(name)}" ${selected.includes(name)?"checked":""}>
- <span>${esc(name)}</span>
- </label>`
- ).join("");
+ const c=profile.classId, initialMonth=monthNow();
 
  showView(`<h2>Laporan Bulanan</h2>
  <div class="panel">
  <label>Bulan laporan</label>
- <input id="rMonth" type="month" value="${esc(data.month||month)}">
-
- <label>Target pertemuan</label>
- <input id="rTarget" type="number" min="0" value="${esc(data.targetMeetings??4)}">
+ <input id="rMonth" type="month" value="${esc(initialMonth)}">
 
  <label>Pertemuan terlaksana</label>
- <input id="rActual" type="number" min="0" value="${esc(data.actualMeetings??"")}">
+ <input id="rActual" type="number" min="0" step="1" placeholder="Jumlah pertemuan terlaksana">
 
  <h3>Materi yang disampaikan</h3>
- <p class="muted">Centang semua materi yang sudah diajarkan pada bulan ini.</p>
- <div class="material-grid">${checks}</div>
+ <p class="muted">Tuliskan materi yang benar-benar diajarkan pada bulan ini.</p>
 
- <label>Uraian materi / keterangan tambahan</label>
- <textarea id="rMaterials" placeholder="Contoh: Menulis huruf hijaiyah, latihan bacaan, dan materi lainnya">${esc(data.materials||"")}</textarea>
+ <label>Menulis / Makna</label>
+ <textarea id="mWriting" placeholder="Menulis apa dan makna apa yang dipelajari?"></textarea>
 
- <h3>Pencapaian materi (%)</h3>
- <input id="rAchievement" type="number" min="0" max="100" value="${esc(data.achievement??"")}" placeholder="Contoh: 80">
+ <label>Bacaan</label>
+ <textarea id="mReading" placeholder="Surah atau bacaan apa yang dipelajari?"></textarea>
 
- <label>Kendala / catatan</label>
- <textarea id="rNotes" placeholder="Tuliskan kendala atau catatan">${esc(data.notes||"")}</textarea>
+ <label>Hafalan Surat</label>
+ <textarea id="mSurah" placeholder="Surat apa yang dihafalkan?"></textarea>
+
+ <label>Hafalan Doa</label>
+ <textarea id="mPrayer" placeholder="Doa apa yang dihafalkan?"></textarea>
+
+ <label>Hafalan Dalil</label>
+ <textarea id="mDalil" placeholder="Dalil atau hadis apa yang dihafalkan?"></textarea>
+
+ <label>29 Karakter</label>
+ <textarea id="mCharacter" placeholder="Karakter apa yang disampaikan?"></textarea>
+
+ <label>Praktik Ibadah</label>
+ <textarea id="mWorship" placeholder="Praktik ibadah apa yang dilakukan?"></textarea>
+
+ <label>Materi Lainnya</label>
+ <textarea id="mOther" placeholder="Tuliskan materi tambahan lainnya"></textarea>
+
+ <h3>Persentase pencapaian materi (%)</h3>
+ <input id="rAchievement" type="number" min="0" max="100" placeholder="Contoh: 80">
+
+ <label>Kendala dan catatan</label>
+ <textarea id="rNotes" placeholder="Tuliskan kendala atau catatan perkembangan kelas"></textarea>
 
  <button id="saveReport">Simpan Laporan Bulanan</button>
  <div id="reportMsg" class="status hidden"></div>
  </div>
- <p class="muted">Laporan kelas dan bulan yang sama akan diperbarui, bukan dibuat ganda.</p>`);
+ <p class="muted">Laporan kelas dan bulan yang sama diperbarui, bukan dibuat ganda. Guru dapat memilih bulan sebelumnya untuk memperbaiki laporan.</p>`);
+
+ const fields={
+  writing:"mWriting",
+  reading:"mReading",
+  surah:"mSurah",
+  prayer:"mPrayer",
+  dalil:"mDalil",
+  character:"mCharacter",
+  worship:"mWorship",
+  other:"mOther"
+ };
+
+ async function loadMonth(m){
+  if(!m)return;
+  try{
+   const snap=await getDoc(doc(db,"monthlyReports",`${c}_${m}`));
+   const d=snap.exists()?snap.data():{};
+
+   $("rActual").value=d.actualMeetings??"";
+   $("rAchievement").value=d.achievement??"";
+   $("rNotes").value=d.notes??"";
+
+   const v=d.materialDetails||{};
+   $("mWriting").value=v.writing??"";
+   $("mReading").value=v.reading??"";
+   $("mSurah").value=v.surah??"";
+   $("mPrayer").value=v.prayer??"";
+   $("mDalil").value=v.dalil??"";
+   $("mCharacter").value=v.character??"";
+   $("mWorship").value=v.worship??"";
+   $("mOther").value=v.other??(!d.materialDetails?(d.materials||""):"");
+
+   $("reportMsg").classList.add("hidden");
+  }catch(e){
+   msg("reportMsg","Gagal memuat laporan: "+e.message);
+  }
+ }
+
+ await loadMonth(initialMonth);
+ $("rMonth").onchange=()=>loadMonth($("rMonth").value);
 
  $("saveReport").onclick=async()=>{
-  let m=$("rMonth").value;
+  const m=$("rMonth").value;
   if(!m)return alert("Pilih bulan laporan.");
 
-  const categories=[...document.querySelectorAll(".materialCheck:checked")].map(x=>x.value);
-  const id=`${c}_${m}`;
+  const materialDetails={};
+  for(const [key,id] of Object.entries(fields)){
+   materialDetails[key]=$(id).value.trim();
+  }
+
+  const materials=Object.values(materialDetails).filter(Boolean).join("\n");
+  const ref=doc(db,"monthlyReports",`${c}_${m}`);
 
   try{
-   await setDoc(doc(db,"monthlyReports",id),{
+   const old=await getDoc(ref);
+   const payload={
     classId:c,
     month:m,
-    targetMeetings:Number($("rTarget").value||0),
     actualMeetings:Number($("rActual").value||0),
-    materialCategories:categories,
-    materials:$("rMaterials").value.trim(),
+    materialDetails,
+    materials,
     achievement:Number($("rAchievement").value||0),
     notes:$("rNotes").value.trim(),
     teacherUid:currentUser.uid,
     teacherName:profile.name||"",
     updatedAt:serverTimestamp()
-   },{merge:true});
+   };
 
+   if(!old.exists())payload.createdAt=serverTimestamp();
+
+   await setDoc(ref,payload,{merge:true});
    msg("reportMsg","Laporan berhasil disimpan.");
-  }catch(e){msg("reportMsg","Gagal menyimpan: "+e.message)}
+  }catch(e){
+   msg("reportMsg","Gagal menyimpan: "+e.message);
+  }
  };
 }
 
 async function reportsView(){
- const snap=await getDocs(collection(db,"monthlyReports"));
- const docs=snap.docs.sort((a,b)=>
- (b.data().month||"").localeCompare(a.data().month||"")
- );
+ const [reportSnap,studentSnap]=await Promise.all([
+  getDocs(collection(db,"monthlyReports")),
+  getDocs(query(collection(db,"students"),where("active","==",true)))
+ ]);
 
- showView(`<h2>Laporan Guru</h2>
+ const reports=reportSnap.docs.map(d=>({id:d.id,...d.data()}))
+  .sort((a,b)=>(b.month||"").localeCompare(a.month||""));
+
+ const students=studentSnap.docs.map(d=>d.data());
+
+ const months=[...new Set(reports.map(x=>x.month).filter(Boolean))].sort().reverse();
+ const teachers=[...new Set(reports.map(x=>x.teacherName||"").filter(Boolean))].sort();
+
+ const monthOptions=months.map(m=>
+  `<option value="${esc(m)}">${esc(m)}</option>`
+ ).join("");
+
+ const teacherOptions=teachers.map(n=>
+  `<option value="${esc(n)}">${esc(n)}</option>`
+ ).join("");
+
+ showView(`<h2>Laporan dan Pemantauan Admin</h2>
  <div class="panel">
- ${docs.map(d=>{
-  let x=d.data();
-  const categories=Array.isArray(x.materialCategories)?x.materialCategories:[];
-  return `<div class="listitem">
-   <b>${esc(clsName(x.classId))} · ${esc(x.month)}</b><br>
-   <small>Guru: ${esc(x.teacherName||"-")}</small><br>
-   <small>Pertemuan terlaksana: ${esc(x.actualMeetings??0)} · Pencapaian: ${esc(x.achievement??0)}%</small>
+ <label>Filter bulan laporan</label>
+ <select id="filterMonth">
+ <option value="">Semua bulan</option>${monthOptions}
+ </select>
 
-   <h3>Materi yang disampaikan</h3>
-   ${categories.length
-    ?categories.map(n=>`<div>✓ ${esc(n)}</div>`).join("")
-    :"<p class='muted'>Kategori materi belum diisi pada laporan ini.</p>"}
+ <label>Filter guru</label>
+ <select id="filterTeacher">
+ <option value="">Semua guru</option>${teacherOptions}
+ </select>
+ </div>
+ <div id="adminReportList"></div>`);
 
-   <h3>Uraian materi / keterangan</h3>
-   <p>${esc(x.materials||"-")}</p>
-   <small>Catatan / kendala: ${esc(x.notes||"-")}</small>
-  </div>`;
- }).join("")||"<p class='muted'>Belum ada laporan masuk.</p>"}
- </div>`);
+ function render(){
+  const month=$("filterMonth").value;
+  const teacher=$("filterTeacher").value;
+
+  const selected=reports.filter(x=>
+   (!month||x.month===month)&&
+   (!teacher||(x.teacherName||"")===teacher)
+  );
+
+  $("adminReportList").innerHTML=selected.map(x=>{
+   const roster=students.filter(st=>st.classId===x.classId);
+   const boys=roster.filter(st=>st.gender==="Laki-laki");
+   const girls=roster.filter(st=>st.gender==="Perempuan");
+
+   const d=x.materialDetails||{};
+   const legacy=x.materials||"";
+
+   const details=[
+    ["Menulis / Makna",d.writing],
+    ["Bacaan",d.reading],
+    ["Hafalan Surat",d.surah],
+    ["Hafalan Doa",d.prayer],
+    ["Hafalan Dalil",d.dalil],
+    ["29 Karakter",d.character],
+    ["Praktik Ibadah",d.worship],
+    ["Materi Lainnya",d.other]
+   ];
+
+   const materialHtml=details.map(([label,value])=>
+    `<div class="listitem">
+     <b>${label}</b>
+     <div>${value?esc(value).replace(/\n/g,"<br>"):"-"}</div>
+    </div>`
+   ).join("");
+
+   return `<div class="panel">
+    <h3>${esc(x.month||"-")}</h3>
+
+    <div><b>Nama Guru:</b> ${esc(x.teacherName||"-")}</div>
+    <div><b>Kelas:</b> ${esc(clsName(x.classId))}</div>
+
+    <h3>Jumlah Santri</h3>
+    <div><b>Laki-laki:</b> ${boys.length} orang</div>
+    <div><b>Perempuan:</b> ${girls.length} orang</div>
+
+    <p class="muted">Daftar nama santri aktif pada kelas ini:</p>
+
+    <b>Nama santri laki-laki</b>
+    <div>${boys.length?boys.map(st=>
+     `<div>• ${esc(st.name||"-")}</div>`
+    ).join(""):"-"}</div>
+
+    <p><b>Nama santri perempuan</b></p>
+    <div>${girls.length?girls.map(st=>
+     `<div>• ${esc(st.name||"-")}</div>`
+    ).join(""):"-"}</div>
+
+    <h3>Pertemuan Terlaksana</h3>
+    <div>${esc(x.actualMeetings??0)} kali</div>
+
+    <h3>Materi yang Disampaikan</h3>
+    ${x.materialDetails?materialHtml:(legacy?`<p>${esc(legacy)}</p>`:"<p>-</p>")}
+
+    <h3>Persentase Pencapaian Materi</h3>
+    <b>${esc(x.achievement??0)}%</b>
+
+    <h3>Kendala dan Catatan</h3>
+    <p>${esc(x.notes||"-").replace(/\n/g,"<br>")}</p>
+   </div>`;
+  }).join("")||
+  '<div class="panel"><p class="muted">Belum ada laporan untuk pilihan ini.</p></div>';
+ }
+
+ $("filterMonth").onchange=render;
+ $("filterTeacher").onchange=render;
+ render();
 }
 
 $("loginBtn").onclick=async()=>{

@@ -1,78 +1,306 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
 <title>GENERUS SS1</title>
 <style>
+:root{--green:#14532d;--green2:#166534;--bg:#f3f7f3;--line:#dce7dd;--ink:#17211b;--muted:#647067}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f1f5f1;color:#17211b;font-family:Arial,sans-serif;display:grid;place-items:center;padding:18px}
-main{width:100%;max-width:440px;background:white;border-radius:18px;padding:24px;box-shadow:0 8px 28px #17351b18}
-h1{color:#14532d}
-label{display:block;font-weight:bold;margin:16px 0 6px}
-input{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:10px;font-size:16px}
-button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:#166534;color:white;font-size:16px;font-weight:bold}
-#status{margin-top:18px;padding:12px;background:#f3f7f3;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;color:#d8eadb;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #183b2110}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:12px 0 8px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;padding:12px;border:1px solid #cbd8cd;border-radius:9px;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+button{background:var(--green2);color:white;border:0;font-weight:700;margin-top:10px;cursor:pointer}
+button.secondary{background:#e7f0e8;color:var(--green)}
+button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.55}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.status{padding:10px;border-radius:9px;background:#edf5ee;margin:10px 0;font-size:13px;white-space:pre-wrap}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}
+.tabs button{min-width:max-content;width:auto;margin:0;padding:10px 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:13px;background:#edf5ee;border-radius:10px}
+.stat b{display:block;font-size:23px;color:var(--green)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.student{display:grid;grid-template-columns:1fr 125px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.student select{padding:8px}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}
+.listitem:last-child{border:0}
+small{color:var(--muted)}
+.pill{display:inline-block;background:#e7f0e8;color:var(--green);padding:4px 8px;border-radius:20px;font-size:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<header><h1>GENERUS SS1</h1><p>Aplikasi presensi dan laporan kegiatan TPA</p></header>
 <main>
-<h1>GENERUS SS1</h1>
-<p>Login Admin</p>
-<form id="loginForm">
-<label>Email Admin</label>
-<input id="email" type="email" required>
-<label>Password</label>
-<input id="password" type="password" required>
-<button type="submit">Masuk</button>
-</form>
-<div id="status">Silakan masuk menggunakan akun Admin.</div>
+<section id="login" class="panel">
+<h2>Masuk Aplikasi</h2>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email akun">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">Masuk</button>
+<div id="loginMsg" class="status hidden"></div>
+<p class="muted">Gunakan akun Admin atau Guru yang sudah dibuat di Firebase Authentication.</p>
+</section>
+<section id="app" class="hidden">
+<div class="panel"><div class="row"><div><b id="welcome">Selamat datang</b><div class="muted" id="roleInfo"></div></div><button class="secondary" id="logoutBtn" style="max-width:110px">Keluar</button></div></div>
+<div class="tabs" id="tabs"></div><div id="view"></div>
+</section>
 </main>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, addDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const firebaseConfig = {
-  apiKey: "AIzaSyBI5sLc4fLEsf42nACqIqTO38SXweNiYw8",
-  authDomain: "generus-ss1-final.firebaseapp.com",
-  projectId: "generus-ss1-final",
-  storageBucket: "generus-ss1-final.firebasestorage.app",
-  messagingSenderId: "61901553027",
-  appId: "1:61901553027:web:8317678a3db5821b95cab6",
-  measurementId: "G-4M9G53KF1J"
+ apiKey:"AIzaSyBI5sLc4fLEsf42nACqIqTO38SXweNiYw8",
+ authDomain:"generus-ss1-final.firebaseapp.com",
+ projectId:"generus-ss1-final",
+ storageBucket:"generus-ss1-final.firebasestorage.app",
+ messagingSenderId:"61901553027",
+ appId:"1:61901553027:web:8317678a3db5821b95cab6",
+ measurementId:"G-4M9G53KF1J"
+};
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
+const classes=[
+ ["paud-sd1","PAUD / SD Kelas 1"],["sd2","SD Kelas 2"],["sd3","SD Kelas 3"],
+ ["sd4","SD Kelas 4"],["sd5","SD Kelas 5"],["sd6","SD Kelas 6"],
+ ["praremaja","Praremaja"],["remaja","Remaja"],["pranikah","Pranikah"]
+];
+const $=id=>document.getElementById(id);
+let currentUser=null,profile=null,activeTab="";
+const clsName=id=>(classes.find(x=>x[0]===id)||[id||"-",id||"-"])[1];
+const today=()=>new Date().toLocaleDateString("en-CA");
+const monthNow=()=>today().slice(0,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(el,text){$(el).textContent=text;$(el).classList.remove("hidden")}
+function clsOptions(selected=""){return classes.map(([id,n])=>`<option value="${id}" ${id===selected?"selected":""}>${n}</option>`).join("")}
+function showView(html){$("view").innerHTML=html}
+function tabs(){
+ const items=profile.role==="admin"?[["home","Ringkasan"],["students","Data Santri"],["teachers","Akun Guru"],["reports","Laporan"]]:[["home","Beranda"],["attendance","Presensi"],["report","Laporan Bulanan"]];
+ $("tabs").innerHTML=items.map(([id,n])=>`<button class="${activeTab===id?"":"secondary"}" data-tab="${id}">${n}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+}
+async function openTab(tab){
+ activeTab=tab;tabs();
+ try{
+  if(tab==="home")return profile.role==="admin"?adminHome():teacherHome();
+  if(tab==="students")return studentsView();
+  if(tab==="teachers")return teachersView();
+  if(tab==="attendance")return attendanceView();
+  if(tab==="report")return reportFormView();
+  if(tab==="reports")return reportsView();
+ }catch(e){showView(`<div class="status">Gagal memuat: ${esc(e.message)}</div>`)}
+}
+async function adminHome(){
+ const [ss,us,rs]=await Promise.all([
+  getDocs(query(collection(db,"students"),where("active","==",true))),
+  getDocs(query(collection(db,"users"))),
+  getDocs(query(collection(db,"monthlyReports")))
+ ]);
+ const counts=Object.fromEntries(classes.map(([id])=>[id,0]));
+ ss.forEach(d=>{let c=d.data().classId;if(counts[c]!==undefined)counts[c]++});
+ const groups=[["Caberawit",["paud-sd1","sd2","sd3","sd4","sd5","sd6"]],["Praremaja",["praremaja"]],["Remaja",["remaja"]],["Pranikah",["pranikah"]]];
+ showView(`<h2>Ringkasan Admin</h2><div class="grid">
+ <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
+ <div class="stat"><b>${us.size}</b><span>Akun terdaftar</span></div>
+ <div class="stat"><b>${rs.size}</b><span>Laporan bulanan</span></div>
+ <div class="stat"><b>9</b><span>Kelas</span></div></div>
+ <div class="panel"><h3>Jumlah santri per kelompok</h3>
+ ${groups.map(([n,ids])=>`<div class="listitem"><b>${n}</b><span style="float:right">${ids.reduce((a,id)=>a+counts[id],0)} santri</span></div>`).join("")}
+ <h3>Jumlah santri per kelas</h3>${classes.map(([id,n])=>`<div class="listitem">${n}<span style="float:right">${counts[id]}</span></div>`).join("")}</div>
+ <p class="muted">Grafik tren dan unduh PDF akan ditambahkan setelah alur data dasar selesai diuji.</p>`);
+}
+async function teacherHome(){
+ const c=profile.classId;
+ const [ss,aa,rr]=await Promise.all([
+  getDocs(query(collection(db,"students"),where("classId","==",c),where("active","==",true))),
+  getDocs(query(collection(db,"attendance"),where("classId","==",c),where("date","==",today()))),
+  getDocs(query(collection(db,"monthlyReports"),where("classId","==",c),where("month","==",monthNow())))
+ ]);
+ showView(`<h2>Beranda Guru</h2><p><span class="pill">${esc(clsName(c))}</span></p><div class="grid">
+ <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
+ <div class="stat"><b>${aa.size}</b><span>Data presensi hari ini</span></div>
+ <div class="stat"><b>${rr.size?"Sudah":"Belum"}</b><span>Laporan bulan ini</span></div></div>
+ <div class="panel"><p>Pilih menu Presensi untuk mencatat kehadiran, atau Laporan Bulanan untuk mengirim laporan kelas.</p></div>`);
+}
+</script>async function studentsView(){
+ const snap=await getDocs(query(collection(db,"students"),where("active","==",true)));
+ const rows=snap.docs.map(d=>{
+  let x=d.data();
+  return `<div class="listitem"><b>${esc(x.name)}</b><br><small>${esc(clsName(x.classId))} · ${esc(x.gender||"-")}</small><button class="danger" data-archive="${d.id}">Arsipkan santri</button></div>`;
+ }).join("");
+ showView(`<h2>Data Santri</h2><div class="panel"><h3>Tambah Santri</h3>
+ <label>Nama santri</label><input id="sName" placeholder="Nama lengkap">
+ <label>Kelas</label><select id="sClass">${clsOptions()}</select>
+ <label>Jenis kelamin</label><select id="sGender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+ <button id="addStudent">Simpan Santri</button><div id="studentMsg" class="status hidden"></div></div>
+ <div class="panel"><h3>Daftar Santri Aktif (${snap.size})</h3>${rows||"<p class='muted'>Belum ada santri.</p>"}</div>`);
+ $("addStudent").onclick=async()=>{
+  let name=$("sName").value.trim();
+  if(!name)return alert("Isi nama santri.");
+  try{
+   await addDoc(collection(db,"students"),{name,classId:$("sClass").value,gender:$("sGender").value,active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+   msg("studentMsg","Santri berhasil disimpan.");studentsView();
+  }catch(e){msg("studentMsg","Gagal: "+e.message)}
+ };
+ document.querySelectorAll("[data-archive]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("Arsipkan santri ini? Riwayat presensi tidak dihapus."))return;
+  try{await updateDoc(doc(db,"students",b.dataset.archive),{active:false,archivedAt:serverTimestamp()});studentsView()}
+  catch(e){alert(e.message)}
+ });
+}
+
+async function teachersView(){
+ const snap=await getDocs(query(collection(db,"users")));
+ const rows=snap.docs.map(d=>{
+  let x=d.data();
+  return `<div class="listitem"><b>${esc(x.name||"-")}</b><br><small>${esc(x.role||"-")} · ${esc(clsName(x.classId))}</small><br><small>UID: ${esc(d.id)}</small></div>`;
+ }).join("");
+ showView(`<h2>Akun Guru</h2><div class="panel">
+ <p>1. Buat akun guru melalui Firebase Authentication → Add user (Email dan Password).</p>
+ <p>2. Salin UID akun guru, lalu daftarkan profilnya di bawah.</p>
+ <label>UID dari Firebase Authentication</label><input id="tUid" placeholder="Tempel UID guru">
+ <label>Nama guru</label><input id="tName" placeholder="Nama guru">
+ <label>Kelas yang diampu</label><select id="tClass">${clsOptions()}</select>
+ <button id="addTeacher">Daftarkan Profil Guru</button>
+ <div class="muted">Jangan masukkan atau membagikan password guru di sini.</div>
+ <div id="teacherMsg" class="status hidden"></div></div>
+ <div class="panel"><h3>Profil pengguna</h3>${rows}</div>`);
+ $("addTeacher").onclick=async()=>{
+  let uid=$("tUid").value.trim(),name=$("tName").value.trim(),classId=$("tClass").value;
+  if(!uid||!name)return alert("UID dan nama guru wajib diisi.");
+  try{
+   await setDoc(doc(db,"users",uid),{name,role:"teacher",classId,createdAt:serverTimestamp()});
+   msg("teacherMsg","Profil guru berhasil didaftarkan.");teachersView();
+  }catch(e){msg("teacherMsg","Gagal: "+e.message)}
+ };
+}
+
+async function attendanceView(){
+ const c=profile.classId;
+ const snap=await getDocs(query(collection(db,"students"),where("classId","==",c),where("active","==",true)));
+ const date=today();
+ const old=await getDocs(query(collection(db,"attendance"),where("classId","==",c),where("date","==",date)));
+ const prior={};
+ old.forEach(d=>prior[d.data().studentId]=d.data().status);
+ const rows=snap.docs.map(d=>`<div class="student"><span>${esc(d.data().name)}</span>
+ <select data-student="${d.id}">
+ <option ${prior[d.id]==="Hadir"?"selected":""}>Hadir</option>
+ <option ${prior[d.id]==="Izin"?"selected":""}>Izin</option>
+ <option ${prior[d.id]==="Sakit"?"selected":""}>Sakit</option>
+ <option ${prior[d.id]==="Tidak Hadir"?"selected":""}>Tidak Hadir</option>
+ </select></div>`).join("");
+ showView(`<h2>Presensi Kelas</h2><p><span class="pill">${esc(clsName(c))}</span> · ${date}</p>
+ <div class="panel">${rows||"<p class='muted'>Belum ada santri aktif di kelas ini. Hubungi Admin untuk menambahkan santri.</p>"}
+ <button id="saveAttendance" ${snap.empty?"disabled":""}>Simpan Presensi</button>
+ <div id="attMsg" class="status hidden"></div></div>`);
+ $("saveAttendance").onclick=async()=>{
+  try{
+   for(const el of document.querySelectorAll("[data-student]")){
+    const sid=el.dataset.student,id=`${c}_${date}_${sid}`;
+    await setDoc(doc(db,"attendance",id),{classId:c,date,studentId:sid,status:el.value,teacherUid:currentUser.uid,updatedAt:serverTimestamp()},{merge:true});
+   }
+   msg("attMsg","Presensi berhasil disimpan.");
+  }catch(e){msg("attMsg","Gagal menyimpan: "+e.message)}
+ };
+}
+
+async function reportFormView(){
+ const c=profile.classId,month=monthNow();
+ const snap=await getDocs(query(collection(db,"monthlyReports"),where("classId","==",c),where("month","==",month)));
+ const data=snap.empty?{}:snap.docs[0].data();
+ showView(`<h2>Laporan Bulanan</h2><div class="panel">
+ <label>Bulan laporan</label><input id="rMonth" type="month" value="${esc(month)}">
+ <label>Target pertemuan</label><input id="rTarget" type="number" min="0" value="${esc(data.targetMeetings??4)}">
+ <label>Pertemuan terlaksana</label><input id="rActual" type="number" min="0" value="${esc(data.actualMeetings??"")}">
+ <label>Materi yang disampaikan</label><textarea id="rMaterials" placeholder="Tuliskan materi yang telah disampaikan">${esc(data.materials||"")}</textarea>
+ <h3>Pencapaian materi (%)</h3><input id="rAchievement" type="number" min="0" max="100" value="${esc(data.achievement??"")}" placeholder="Contoh: 80">
+ <label>Kendala / catatan</label><textarea id="rNotes" placeholder="Tuliskan kendala atau catatan">${esc(data.notes||"")}</textarea>
+ <button id="saveReport">Simpan Laporan Bulanan</button><div id="reportMsg" class="status hidden"></div></div>
+ <p class="muted">Laporan kelas dan bulan yang sama akan diperbarui, bukan dibuat ganda.</p>`);
+ $("saveReport").onclick=async()=>{
+  let m=$("rMonth").value;
+  if(!m)return alert("Pilih bulan laporan.");
+  let id=`${c}_${m}`;
+  try{
+   await setDoc(doc(db,"monthlyReports",id),{
+    classId:c,month:m,targetMeetings:Number($("rTarget").value||0),
+    actualMeetings:Number($("rActual").value||0),
+    materials:$("rMaterials").value.trim(),
+    achievement:Number($("rAchievement").value||0),
+    notes:$("rNotes").value.trim(),
+    teacherUid:currentUser.uid,teacherName:profile.name||"",
+    updatedAt:serverTimestamp()
+   },{merge:true});
+   msg("reportMsg","Laporan berhasil disimpan.");
+  }catch(e){msg("reportMsg","Gagal menyimpan: "+e.message)}
+ };
+}async function reportsView(){
+ const snap=await getDocs(query(collection(db,"monthlyReports")));
+ const docs=snap.docs.sort((a,b)=>(b.data().month||"").localeCompare(a.data().month||""));
+ showView(`<h2>Laporan Guru</h2><div class="panel">
+ ${docs.map(d=>{
+  let x=d.data();
+  return `<div class="listitem">
+  <b>${esc(clsName(x.classId))} · ${esc(x.month)}</b><br>
+  <small>Guru: ${esc(x.teacherName||"-")} · Pertemuan: ${esc(x.actualMeetings??0)} · Pencapaian: ${esc(x.achievement??0)}%</small>
+  <p>${esc(x.materials||"Belum ada materi")}</p>
+  <small>Catatan: ${esc(x.notes||"-")}</small>
+  </div>`;
+ }).join("")||"<p class='muted'>Belum ada laporan masuk.</p>"}
+ </div><p class="muted">Fitur unduh PDF dan grafik rekap akan ditambahkan pada tahap berikutnya.</p>`);
+}
+
+$("loginBtn").onclick=async()=>{
+ try{
+  $("loginBtn").disabled=true;
+  msg("loginMsg","Sedang masuk...");
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  $("loginMsg").classList.add("hidden");
+ }catch(e){
+  msg("loginMsg","Tidak berhasil masuk: "+e.message);
+ }finally{
+  $("loginBtn").disabled=false;
+ }
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+$("logoutBtn").onclick=()=>signOut(auth);
 
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const status = document.getElementById("status");
-  status.textContent = "Memeriksa akun...";
-  try {
-    const result = await signInWithEmailAndPassword(
-      auth,
-      document.getElementById("email").value.trim(),
-      document.getElementById("password").value
-    );
-    const snap = await getDoc(doc(db, "users", result.user.uid));
-    if (!snap.exists()) {
-      status.textContent = "Login berhasil, tetapi profil Firestore tidak ditemukan.";
-      return;
-    }
-    const data = snap.data();
-    status.textContent = "BERHASIL TERHUBUNG!\nNama: " + (data.name || "-") +
-      "\nPeran: " + (data.role || "-") +
-      "\nKelas: " + (data.classId || "-");
-  } catch (error) {
-    status.textContent = "Login gagal: " + error.code + "\n" + error.message;
-  }
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){
+  $("login").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+ try{
+  const p=await getDoc(doc(db,"users",user.uid));
+  if(!p.exists())throw new Error("Profil pengguna belum terdaftar di Firestore. Hubungi Admin.");
+  profile=p.data();
+  if(!["admin","teacher"].includes(profile.role))throw new Error("Peran akun tidak dikenali.");
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("welcome").textContent="Halo, "+(profile.name||"Pengguna");
+  $("roleInfo").textContent=profile.role==="admin"?"Administrator":"Guru · "+clsName(profile.classId);
+  activeTab="home";
+  await openTab("home");
+ }catch(e){
+  await signOut(auth);
+  $("login").classList.remove("hidden");
+  msg("loginMsg",e.message);
+ }
 });
 </script>
 </body>
 </html>
-

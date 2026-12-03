@@ -1,1 +1,78 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GENERUS SS1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f1f5f1;color:#17211b;font-family:Arial,sans-serif;display:grid;place-items:center;padding:18px}
+main{width:100%;max-width:440px;background:white;border-radius:18px;padding:24px;box-shadow:0 8px 28px #17351b18}
+h1{color:#14532d}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:10px;font-size:16px}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:#166534;color:white;font-size:16px;font-weight:bold}
+#status{margin-top:18px;padding:12px;background:#f3f7f3;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>GENERUS SS1</h1>
+<p>Login Admin</p>
+<form id="loginForm">
+<label>Email Admin</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">Masuk</button>
+</form>
+<div id="status">Silakan masuk menggunakan akun Admin.</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBI5sLc4fLEsf42nACqIqTO38SXweNiYw8",
+  authDomain: "generus-ss1-final.firebaseapp.com",
+  projectId: "generus-ss1-final",
+  storageBucket: "generus-ss1-final.firebasestorage.app",
+  messagingSenderId: "61901553027",
+  appId: "1:61901553027:web:8317678a3db5821b95cab6",
+  measurementId: "G-4M9G53KF1J"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = document.getElementById("status");
+  status.textContent = "Memeriksa akun...";
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value.trim(),
+      document.getElementById("password").value
+    );
+    const snap = await getDoc(doc(db, "users", result.user.uid));
+    if (!snap.exists()) {
+      status.textContent = "Login berhasil, tetapi profil Firestore tidak ditemukan.";
+      return;
+    }
+    const data = snap.data();
+    status.textContent = "BERHASIL TERHUBUNG!\nNama: " + (data.name || "-") +
+      "\nPeran: " + (data.role || "-") +
+      "\nKelas: " + (data.classId || "-");
+  } catch (error) {
+    status.textContent = "Login gagal: " + error.code + "\n" + error.message;
+  }
+});
+</script>
+</body>
+</html>
+

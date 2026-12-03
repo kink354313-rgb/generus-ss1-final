@@ -134,7 +134,7 @@ async function teacherHome(){
  <div class="stat"><b>${rr.size?"Sudah":"Belum"}</b><span>Laporan bulan ini</span></div></div>
  <div class="panel"><p>Pilih menu Presensi untuk mencatat kehadiran, atau Laporan Bulanan untuk mengirim laporan kelas.</p></div>`);
 }
-</script>async function studentsView(){
+async function studentsView(){
  const snap=await getDocs(query(collection(db,"students"),where("active","==",true)));
  const rows=snap.docs.map(d=>{
   let x=d.data();

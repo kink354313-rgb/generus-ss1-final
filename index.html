@@ -14,7 +14,7 @@ header{background:var(--green);color:white;padding:18px 16px;position:sticky;top
 header h1{margin:0;font-size:22px}
 header p{margin:5px 0 0;color:#d8eadb;font-size:13px}
 main{max-width:850px;margin:auto;padding:16px}
-.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #183b2110}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #183b2110}
 h2{font-size:19px;margin:0 0 14px}
 h3{font-size:16px;margin:12px 0 8px}
 label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}
@@ -40,6 +40,10 @@ button:disabled{opacity:.55}
 .listitem:last-child{border:0}
 small{color:var(--muted)}
 .pill{display:inline-block;background:#e7f0e8;color:var(--green);padding:4px 8px;border-radius:20px;font-size:12px}
+.material-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.material-option{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#f8fbf8;font-size:13px}
+.material-option input{width:18px;height:18px;margin:0}
+@media(max-width:420px){.material-grid{grid-template-columns:1fr}}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -57,7 +61,7 @@ small{color:var(--muted)}
 <input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="loginBtn">Masuk</button>
 <div id="loginMsg" class="status hidden"></div>
-<p class="muted">Gunakan akun Admin atau Guru yang sudah dibuat di Firebase Authentication.</p>
+<p class="muted">Gunakan akun Admin atau akun Guru yang sudah dibuat di Firebase Authentication.</p>
 </section>
 
 <section id="app" class="hidden">
@@ -103,15 +107,27 @@ const classes=[
  ["pranikah","Pranikah"]
 ];
 
+const materialOptions=[
+ "Menulis / Makna",
+ "Bacaan",
+ "Hafalan Surat",
+ "Hafalan Doa",
+ "Hafalan Dalil",
+ "29 Karakter",
+ "Praktik Ibadah",
+ "Materi Lainnya"
+];
+
 const $=id=>document.getElementById(id);
-let currentUser=null;
-let profile=null;
-let activeTab="";
+let currentUser=null,profile=null,activeTab="";
 
 const clsName=id=>(classes.find(x=>x[0]===id)||[id||"-",id||"-"])[1];
 const today=()=>new Date().toLocaleDateString("en-CA");
 const monthNow=()=>today().slice(0,7);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 
 function msg(el,text){
  $(el).textContent=text;
@@ -119,12 +135,12 @@ function msg(el,text){
 }
 
 function clsOptions(selected=""){
- return classes.map(([id,n])=>`<option value="${id}" ${id===selected?"selected":""}>${n}</option>`).join("");
+ return classes.map(([id,n])=>
+ `<option value="${id}" ${id===selected?"selected":""}>${n}</option>`
+ ).join("");
 }
 
-function showView(html){
- $("view").innerHTML=html;
-}
+function showView(html){$("view").innerHTML=html}
 
 function tabs(){
  const items=profile.role==="admin"
@@ -135,18 +151,15 @@ function tabs(){
  `<button class="${activeTab===id?"":"secondary"}" data-tab="${id}">${n}</button>`
  ).join("");
 
- $("tabs").querySelectorAll("button").forEach(b=>{
-  b.onclick=()=>openTab(b.dataset.tab);
- });
+ $("tabs").querySelectorAll("button").forEach(b=>
+ b.onclick=()=>openTab(b.dataset.tab));
 }
 
 async function openTab(tab){
  activeTab=tab;
  tabs();
  try{
-  if(tab==="home"){
-   return profile.role==="admin"?adminHome():teacherHome();
-  }
+  if(tab==="home")return profile.role==="admin"?adminHome():teacherHome();
   if(tab==="students")return studentsView();
   if(tab==="teachers")return teachersView();
   if(tab==="attendance")return attendanceView();
@@ -166,7 +179,7 @@ async function adminHome(){
 
  const counts=Object.fromEntries(classes.map(([id])=>[id,0]));
  ss.forEach(d=>{
-  const c=d.data().classId;
+  let c=d.data().classId;
   if(counts[c]!==undefined)counts[c]++;
  });
 
@@ -177,27 +190,19 @@ async function adminHome(){
   ["Pranikah",["pranikah"]]
  ];
 
- showView(`
- <h2>Ringkasan Admin</h2>
+ showView(`<h2>Ringkasan Admin</h2>
  <div class="grid">
-  <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
-  <div class="stat"><b>${us.size}</b><span>Akun terdaftar</span></div>
-  <div class="stat"><b>${rs.size}</b><span>Laporan bulanan</span></div>
-  <div class="stat"><b>9</b><span>Kelas</span></div>
+ <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
+ <div class="stat"><b>${us.size}</b><span>Akun terdaftar</span></div>
+ <div class="stat"><b>${rs.size}</b><span>Laporan bulanan</span></div>
+ <div class="stat"><b>9</b><span>Kelas</span></div>
  </div>
  <div class="panel">
-  <h3>Jumlah santri per kelompok</h3>
-  ${groups.map(([n,ids])=>`
-   <div class="listitem"><b>${n}</b>
-   <span style="float:right">${ids.reduce((a,id)=>a+counts[id],0)} santri</span></div>
-  `).join("")}
-  <h3>Jumlah santri per kelas</h3>
-  ${classes.map(([id,n])=>`
-   <div class="listitem">${n}<span style="float:right">${counts[id]}</span></div>
-  `).join("")}
- </div>
- <p class="muted">Grafik tren dan unduh PDF akan ditambahkan setelah alur data dasar selesai diuji.</p>
- `);
+ <h3>Jumlah santri per kelompok</h3>
+ ${groups.map(([n,ids])=>`<div class="listitem"><b>${n}</b><span style="float:right">${ids.reduce((a,id)=>a+counts[id],0)} santri</span></div>`).join("")}
+ <h3>Jumlah santri per kelas</h3>
+ ${classes.map(([id,n])=>`<div class="listitem">${n}<span style="float:right">${counts[id]}</span></div>`).join("")}
+ </div>`);
 }
 
 async function teacherHome(){
@@ -208,89 +213,58 @@ async function teacherHome(){
   getDocs(query(collection(db,"monthlyReports"),where("classId","==",c),where("month","==",monthNow())))
  ]);
 
- showView(`
- <h2>Beranda Guru</h2>
+ showView(`<h2>Beranda Guru</h2>
  <p><span class="pill">${esc(clsName(c))}</span></p>
  <div class="grid">
-  <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
-  <div class="stat"><b>${aa.size}</b><span>Data presensi hari ini</span></div>
-  <div class="stat"><b>${rr.size?"Sudah":"Belum"}</b><span>Laporan bulan ini</span></div>
+ <div class="stat"><b>${ss.size}</b><span>Santri aktif</span></div>
+ <div class="stat"><b>${aa.size}</b><span>Data presensi hari ini</span></div>
+ <div class="stat"><b>${rr.size?"Sudah":"Belum"}</b><span>Laporan bulan ini</span></div>
  </div>
- <div class="panel">
-  <p>Pilih menu Presensi untuk mencatat kehadiran, atau Laporan Bulanan untuk mengirim laporan kelas.</p>
- </div>
- `);
+ <div class="panel"><p>Silakan pilih menu <b>Presensi</b> atau <b>Laporan Bulanan</b>.</p></div>`);
 }
 
 async function studentsView(){
  const snap=await getDocs(query(collection(db,"students"),where("active","==",true)));
 
  const rows=snap.docs.map(d=>{
-  const x=d.data();
-  return `
-   <div class="listitem">
-    <b>${esc(x.name)}</b><br>
-    <small>${esc(clsName(x.classId))} · ${esc(x.gender||"-")}</small>
-    <button class="danger" data-archive="${d.id}">Arsipkan santri</button>
-   </div>
-  `;
+  let x=d.data();
+  return `<div class="listitem"><b>${esc(x.name)}</b><br>
+  <small>${esc(clsName(x.classId))} · ${esc(x.gender||"-")}</small>
+  <button class="danger" data-archive="${d.id}">Arsipkan santri</button></div>`;
  }).join("");
 
- showView(`
- <h2>Data Santri</h2>
+ showView(`<h2>Data Santri</h2>
  <div class="panel">
-  <h3>Tambah Santri</h3>
-  <label>Nama santri</label>
-  <input id="sName" placeholder="Nama lengkap">
-  <label>Kelas</label>
-  <select id="sClass">${clsOptions()}</select>
-  <label>Jenis kelamin</label>
-  <select id="sGender">
-   <option value="Laki-laki">Laki-laki</option>
-   <option value="Perempuan">Perempuan</option>
-  </select>
-  <button id="addStudent">Simpan Santri</button>
-  <div id="studentMsg" class="status hidden"></div>
+ <h3>Tambah Santri</h3>
+ <label>Nama santri</label><input id="sName" placeholder="Nama lengkap">
+ <label>Kelas</label><select id="sClass">${clsOptions()}</select>
+ <label>Jenis kelamin</label>
+ <select id="sGender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+ <button id="addStudent">Simpan Santri</button>
+ <div id="studentMsg" class="status hidden"></div>
  </div>
- <div class="panel">
-  <h3>Daftar Santri Aktif (${snap.size})</h3>
-  ${rows||"<p class='muted'>Belum ada santri.</p>"}
- </div>
- `);
+ <div class="panel"><h3>Daftar Santri Aktif (${snap.size})</h3>${rows||"<p class='muted'>Belum ada santri.</p>"}</div>`);
 
  $("addStudent").onclick=async()=>{
-  const name=$("sName").value.trim();
+  let name=$("sName").value.trim();
   if(!name)return alert("Isi nama santri.");
-
   try{
    await addDoc(collection(db,"students"),{
-    name,
-    classId:$("sClass").value,
-    gender:$("sGender").value,
-    active:true,
-    createdAt:serverTimestamp(),
-    createdBy:currentUser.uid
+    name,classId:$("sClass").value,gender:$("sGender").value,
+    active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid
    });
    alert("Santri berhasil disimpan.");
-   await studentsView();
-  }catch(e){
-   msg("studentMsg","Gagal: "+e.message);
-  }
+   studentsView();
+  }catch(e){msg("studentMsg","Gagal: "+e.message)}
  };
 
- document.querySelectorAll("[data-archive]").forEach(b=>{
-  b.onclick=async()=>{
-   if(!confirm("Arsipkan santri ini? Riwayat presensi tidak dihapus."))return;
-   try{
-    await updateDoc(doc(db,"students",b.dataset.archive),{
-     active:false,
-     archivedAt:serverTimestamp()
-    });
-    await studentsView();
-   }catch(e){
-    alert(e.message);
-   }
-  };
+ document.querySelectorAll("[data-archive]").forEach(b=>
+ b.onclick=async()=>{
+  if(!confirm("Arsipkan santri ini? Riwayat presensi tidak dihapus."))return;
+  try{
+   await updateDoc(doc(db,"students",b.dataset.archive),{active:false,archivedAt:serverTimestamp()});
+   studentsView();
+  }catch(e){alert(e.message)}
  });
 }
 
@@ -298,56 +272,33 @@ async function teachersView(){
  const snap=await getDocs(collection(db,"users"));
 
  const rows=snap.docs.map(d=>{
-  const x=d.data();
-  return `
-   <div class="listitem">
-    <b>${esc(x.name||"-")}</b><br>
-    <small>${esc(x.role||"-")} · ${esc(clsName(x.classId))}</small><br>
-    <small>UID: ${esc(d.id)}</small>
-   </div>
-  `;
+  let x=d.data();
+  return `<div class="listitem"><b>${esc(x.name||"-")}</b><br>
+  <small>${esc(x.role||"-")} · ${esc(clsName(x.classId))}</small><br>
+  <small>UID: ${esc(d.id)}</small></div>`;
  }).join("");
 
- showView(`
- <h2>Akun Guru</h2>
+ showView(`<h2>Akun Guru</h2>
  <div class="panel">
-  <p>1. Buat akun guru melalui Firebase Authentication → Add user (Email dan Password).</p>
-  <p>2. Salin UID akun guru, lalu daftarkan profilnya di bawah.</p>
-  <label>UID dari Firebase Authentication</label>
-  <input id="tUid" placeholder="Tempel UID guru">
-  <label>Nama guru</label>
-  <input id="tName" placeholder="Nama guru">
-  <label>Kelas yang diampu</label>
-  <select id="tClass">${clsOptions()}</select>
-  <button id="addTeacher">Daftarkan Profil Guru</button>
-  <div class="muted">Jangan masukkan atau membagikan password guru di sini.</div>
-  <div id="teacherMsg" class="status hidden"></div>
+ <p>1. Buat akun guru melalui Firebase Authentication → Add user.</p>
+ <p>2. Salin UID akun guru, lalu daftarkan profilnya di bawah.</p>
+ <label>UID dari Firebase Authentication</label><input id="tUid" placeholder="Tempel UID guru">
+ <label>Nama guru</label><input id="tName" placeholder="Nama guru">
+ <label>Kelas yang diampu</label><select id="tClass">${clsOptions()}</select>
+ <button id="addTeacher">Daftarkan Profil Guru</button>
+ <div class="muted">Jangan masukkan atau membagikan password guru di sini.</div>
+ <div id="teacherMsg" class="status hidden"></div>
  </div>
- <div class="panel">
-  <h3>Profil pengguna</h3>
-  ${rows}
- </div>
- `);
+ <div class="panel"><h3>Profil pengguna</h3>${rows}</div>`);
 
  $("addTeacher").onclick=async()=>{
-  const uid=$("tUid").value.trim();
-  const name=$("tName").value.trim();
-  const classId=$("tClass").value;
-
+  let uid=$("tUid").value.trim(),name=$("tName").value.trim(),classId=$("tClass").value;
   if(!uid||!name)return alert("UID dan nama guru wajib diisi.");
-
   try{
-   await setDoc(doc(db,"users",uid),{
-    name,
-    role:"teacher",
-    classId,
-    createdAt:serverTimestamp()
-   });
+   await setDoc(doc(db,"users",uid),{name,role:"teacher",classId,createdAt:serverTimestamp()});
    alert("Profil guru berhasil didaftarkan.");
-   await teachersView();
-  }catch(e){
-   msg("teacherMsg","Gagal: "+e.message);
-  }
+   teachersView();
+  }catch(e){msg("teacherMsg","Gagal: "+e.message)}
  };
 }
 
@@ -358,84 +309,91 @@ async function attendanceView(){
  const old=await getDocs(query(collection(db,"attendance"),where("classId","==",c),where("date","==",date)));
 
  const prior={};
- old.forEach(d=>{
-  prior[d.data().studentId]=d.data().status;
- });
+ old.forEach(d=>prior[d.data().studentId]=d.data().status);
 
- const rows=snap.docs.map(d=>`
-  <div class="student">
-   <span>${esc(d.data().name)}</span>
-   <select data-student="${d.id}">
-    <option ${prior[d.id]==="Hadir"?"selected":""}>Hadir</option>
-    <option ${prior[d.id]==="Izin"?"selected":""}>Izin</option>
-    <option ${prior[d.id]==="Sakit"?"selected":""}>Sakit</option>
-    <option ${prior[d.id]==="Tidak Hadir"?"selected":""}>Tidak Hadir</option>
-   </select>
-  </div>
- `).join("");
+ const rows=snap.docs.map(d=>
+ `<div class="student"><span>${esc(d.data().name)}</span>
+ <select data-student="${d.id}">
+ <option ${prior[d.id]==="Hadir"?"selected":""}>Hadir</option>
+ <option ${prior[d.id]==="Izin"?"selected":""}>Izin</option>
+ <option ${prior[d.id]==="Sakit"?"selected":""}>Sakit</option>
+ <option ${prior[d.id]==="Tidak Hadir"?"selected":""}>Tidak Hadir</option>
+ </select></div>`
+ ).join("");
 
- showView(`
- <h2>Presensi Kelas</h2>
+ showView(`<h2>Presensi Kelas</h2>
  <p><span class="pill">${esc(clsName(c))}</span> · ${date}</p>
- <div class="panel">
-  ${rows||"<p class='muted'>Belum ada santri aktif di kelas ini. Hubungi Admin untuk menambahkan santri.</p>"}
-  <button id="saveAttendance" ${snap.empty?"disabled":""}>Simpan Presensi</button>
-  <div id="attMsg" class="status hidden"></div>
- </div>
- `);
+ <div class="panel">${rows||"<p class='muted'>Belum ada santri aktif di kelas ini.</p>"}
+ <button id="saveAttendance" ${snap.empty?"disabled":""}>Simpan Presensi</button>
+ <div id="attMsg" class="status hidden"></div></div>`);
 
  $("saveAttendance").onclick=async()=>{
   try{
    for(const el of document.querySelectorAll("[data-student]")){
-    const sid=el.dataset.student;
-    const id=`${c}_${date}_${sid}`;
+    const sid=el.dataset.student,id=`${c}_${date}_${sid}`;
     await setDoc(doc(db,"attendance",id),{
-     classId:c,
-     date,
-     studentId:sid,
-     status:el.value,
-     teacherUid:currentUser.uid,
-     updatedAt:serverTimestamp()
+     classId:c,date,studentId:sid,status:el.value,
+     teacherUid:currentUser.uid,updatedAt:serverTimestamp()
     },{merge:true});
    }
    msg("attMsg","Presensi berhasil disimpan.");
-  }catch(e){
-   msg("attMsg","Gagal menyimpan: "+e.message);
-  }
+  }catch(e){msg("attMsg","Gagal menyimpan: "+e.message)}
  };
 }
 
 async function reportFormView(){
  const c=profile.classId;
  const month=monthNow();
- const snap=await getDocs(query(collection(db,"monthlyReports"),where("classId","==",c),where("month","==",month)));
- const data=snap.empty?{}:snap.docs[0].data();
+ const snap=await getDocs(query(
+  collection(db,"monthlyReports"),
+  where("classId","==",c),
+  where("month","==",month)
+ ));
 
- showView(`
- <h2>Laporan Bulanan</h2>
+ const data=snap.empty?{}:snap.docs[0].data();
+ const selected=Array.isArray(data.materialCategories)?data.materialCategories:[];
+
+ const checks=materialOptions.map((name,i)=>
+ `<label class="material-option">
+ <input type="checkbox" class="materialCheck" value="${esc(name)}" ${selected.includes(name)?"checked":""}>
+ <span>${esc(name)}</span>
+ </label>`
+ ).join("");
+
+ showView(`<h2>Laporan Bulanan</h2>
  <div class="panel">
-  <label>Bulan laporan</label>
-  <input id="rMonth" type="month" value="${esc(month)}">
-  <label>Target pertemuan</label>
-  <input id="rTarget" type="number" min="0" value="${esc(data.targetMeetings??4)}">
-  <label>Pertemuan terlaksana</label>
-  <input id="rActual" type="number" min="0" value="${esc(data.actualMeetings??"")}">
-  <label>Materi yang disampaikan</label>
-  <textarea id="rMaterials" placeholder="Tuliskan materi yang telah disampaikan">${esc(data.materials||"")}</textarea>
-  <h3>Pencapaian materi (%)</h3>
-  <input id="rAchievement" type="number" min="0" max="100" value="${esc(data.achievement??"")}" placeholder="Contoh: 80">
-  <label>Kendala / catatan</label>
-  <textarea id="rNotes" placeholder="Tuliskan kendala atau catatan">${esc(data.notes||"")}</textarea>
-  <button id="saveReport">Simpan Laporan Bulanan</button>
-  <div id="reportMsg" class="status hidden"></div>
+ <label>Bulan laporan</label>
+ <input id="rMonth" type="month" value="${esc(data.month||month)}">
+
+ <label>Target pertemuan</label>
+ <input id="rTarget" type="number" min="0" value="${esc(data.targetMeetings??4)}">
+
+ <label>Pertemuan terlaksana</label>
+ <input id="rActual" type="number" min="0" value="${esc(data.actualMeetings??"")}">
+
+ <h3>Materi yang disampaikan</h3>
+ <p class="muted">Centang semua materi yang sudah diajarkan pada bulan ini.</p>
+ <div class="material-grid">${checks}</div>
+
+ <label>Uraian materi / keterangan tambahan</label>
+ <textarea id="rMaterials" placeholder="Contoh: Menulis huruf hijaiyah, latihan bacaan, dan materi lainnya">${esc(data.materials||"")}</textarea>
+
+ <h3>Pencapaian materi (%)</h3>
+ <input id="rAchievement" type="number" min="0" max="100" value="${esc(data.achievement??"")}" placeholder="Contoh: 80">
+
+ <label>Kendala / catatan</label>
+ <textarea id="rNotes" placeholder="Tuliskan kendala atau catatan">${esc(data.notes||"")}</textarea>
+
+ <button id="saveReport">Simpan Laporan Bulanan</button>
+ <div id="reportMsg" class="status hidden"></div>
  </div>
- <p class="muted">Laporan kelas dan bulan yang sama akan diperbarui, bukan dibuat ganda.</p>
- `);
+ <p class="muted">Laporan kelas dan bulan yang sama akan diperbarui, bukan dibuat ganda.</p>`);
 
  $("saveReport").onclick=async()=>{
-  const m=$("rMonth").value;
+  let m=$("rMonth").value;
   if(!m)return alert("Pilih bulan laporan.");
 
+  const categories=[...document.querySelectorAll(".materialCheck:checked")].map(x=>x.value);
   const id=`${c}_${m}`;
 
   try{
@@ -444,6 +402,7 @@ async function reportFormView(){
     month:m,
     targetMeetings:Number($("rTarget").value||0),
     actualMeetings:Number($("rActual").value||0),
+    materialCategories:categories,
     materials:$("rMaterials").value.trim(),
     achievement:Number($("rAchievement").value||0),
     notes:$("rNotes").value.trim(),
@@ -453,35 +412,37 @@ async function reportFormView(){
    },{merge:true});
 
    msg("reportMsg","Laporan berhasil disimpan.");
-  }catch(e){
-   msg("reportMsg","Gagal menyimpan: "+e.message);
-  }
+  }catch(e){msg("reportMsg","Gagal menyimpan: "+e.message)}
  };
 }
 
 async function reportsView(){
  const snap=await getDocs(collection(db,"monthlyReports"));
  const docs=snap.docs.sort((a,b)=>
-  (b.data().month||"").localeCompare(a.data().month||"")
+ (b.data().month||"").localeCompare(a.data().month||"")
  );
 
- showView(`
- <h2>Laporan Guru</h2>
+ showView(`<h2>Laporan Guru</h2>
  <div class="panel">
  ${docs.map(d=>{
-  const x=d.data();
-  return `
-   <div class="listitem">
-    <b>${esc(clsName(x.classId))} · ${esc(x.month)}</b><br>
-    <small>Guru: ${esc(x.teacherName||"-")} · Pertemuan: ${esc(x.actualMeetings??0)} · Pencapaian: ${esc(x.achievement??0)}%</small>
-    <p>${esc(x.materials||"Belum ada materi")}</p>
-    <small>Catatan: ${esc(x.notes||"-")}</small>
-   </div>
-  `;
+  let x=d.data();
+  const categories=Array.isArray(x.materialCategories)?x.materialCategories:[];
+  return `<div class="listitem">
+   <b>${esc(clsName(x.classId))} · ${esc(x.month)}</b><br>
+   <small>Guru: ${esc(x.teacherName||"-")}</small><br>
+   <small>Pertemuan terlaksana: ${esc(x.actualMeetings??0)} · Pencapaian: ${esc(x.achievement??0)}%</small>
+
+   <h3>Materi yang disampaikan</h3>
+   ${categories.length
+    ?categories.map(n=>`<div>✓ ${esc(n)}</div>`).join("")
+    :"<p class='muted'>Kategori materi belum diisi pada laporan ini.</p>"}
+
+   <h3>Uraian materi / keterangan</h3>
+   <p>${esc(x.materials||"-")}</p>
+   <small>Catatan / kendala: ${esc(x.notes||"-")}</small>
+  </div>`;
  }).join("")||"<p class='muted'>Belum ada laporan masuk.</p>"}
- </div>
- <p class="muted">Fitur unduh PDF dan grafik rekap akan ditambahkan pada tahap berikutnya.</p>
- `);
+ </div>`);
 }
 
 $("loginBtn").onclick=async()=>{
@@ -510,16 +471,10 @@ onAuthStateChanged(auth,async user=>{
 
  try{
   const p=await getDoc(doc(db,"users",user.uid));
-
-  if(!p.exists()){
-   throw new Error("Profil pengguna belum terdaftar di Firestore. Hubungi Admin.");
-  }
+  if(!p.exists())throw new Error("Profil pengguna belum terdaftar di Firestore. Hubungi Admin.");
 
   profile=p.data();
-
-  if(!["admin","teacher"].includes(profile.role)){
-   throw new Error("Peran akun tidak dikenali.");
-  }
+  if(!["admin","teacher"].includes(profile.role))throw new Error("Peran akun tidak dikenali.");
 
   $("login").classList.add("hidden");
   $("app").classList.remove("hidden");
@@ -528,7 +483,6 @@ onAuthStateChanged(auth,async user=>{
 
   activeTab="home";
   await openTab("home");
-
  }catch(e){
   await signOut(auth);
   $("login").classList.remove("hidden");

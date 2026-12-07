@@ -1,1552 +1,191 @@
-
 <!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07594f">
+<meta name="theme-color" content="#075e54">
 <title>PRESENSI GENERUS SS1</title>
-
 <style>
-:root{
---g:#07594f;
---g2:#087568;
---bg:#f0f7f5;
---line:#dce9e6;
---ink:#17211b;
---muted:#647067;
---red:#991b1b
-}
-*{box-sizing:border-box}
-body{
-margin:0;
-background:var(--bg);
-color:var(--ink);
-font:15px Arial,sans-serif
-}
-header{
-background:linear-gradient(145deg,#07594f,#087568);
-color:white;
-padding:28px 18px 42px;
-position:relative;
-z-index:5;
-border-radius:0 0 28px 28px;
-box-shadow:0 8px 24px #064e3b22;
-overflow:hidden
-}
-header:after{
-content:"";
-position:absolute;
-width:260px;height:260px;
-border:1px solid #ffffff20;
-border-radius:50%;
-right:-95px;bottom:-170px;
-box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06
-}
-header h1{
-font-size:25px;
-margin:0;
-font-weight:800
-}
-header p{
-margin:8px 0 0;
-color:#d3eee8;
-font-size:14px
-}
-main{
-max-width:1000px;
-margin:auto;
-padding:14px
-}
-.panel,.card{
-background:white;
-border:1px solid var(--line);
-border-radius:20px;
-padding:16px;
-margin:12px 0;
-box-shadow:0 5px 18px #0b594b0d
-}
-h2{font-size:19px;margin:0 0 13px}
-h3{font-size:16px;margin:14px 0 8px}
-label{
-display:block;
-font-weight:700;
-font-size:13px;
-margin:10px 0 5px
-}
-input,select,textarea,button{
-font:inherit;
-width:100%;
-padding:11px;
-border:1px solid #cbd8cd;
-border-radius:10px;
-background:white;
-color:var(--ink)
-}
-textarea{min-height:75px;resize:vertical}
-button{
-background:var(--g2);
-color:white;
-border:0;
-font-weight:700;
-margin-top:9px;
-cursor:pointer
-}
-button.secondary{background:#e7f0e8;color:var(--g)}
-button.danger{background:#fee2e2;color:var(--red)}
-button:disabled{opacity:.5}
-.hidden{display:none!important}
-.muted,small{color:var(--muted);font-size:12px}
-.status{
-padding:10px;
-border-radius:10px;
-background:#edf5ee;
-margin:10px 0;
-font-size:13px;
-white-space:pre-wrap
-}
-.tabs{
-display:flex;
-gap:7px;
-overflow:auto;
-margin:12px 0
-}
-.tabs button{
-width:auto;
-min-width:max-content;
-margin:0;
-padding:10px 13px
-}
-.grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:9px
-}
-.stat{
-padding:13px;
-background:#edf5ee;
-border-radius:13px
-}
-.stat b{
-display:block;
-font-size:23px;
-color:var(--g);
-margin-bottom:3px
-}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1;min-width:0}
-.listitem{
-padding:10px 0;
-border-bottom:1px solid var(--line)
-}
-.listitem:last-child{border:0}
-.student{
-display:grid;
-grid-template-columns:minmax(0,1fr) 125px;
-gap:8px;
-align-items:center;
-padding:8px 0;
-border-bottom:1px solid var(--line)
-}
-.student select{padding:8px}
-.pill{
-display:inline-block;
-background:#e7f0e8;
-color:var(--g);
-padding:4px 8px;
-border-radius:20px;
-font-size:12px
-}
-.track{
-height:11px;
-background:#e8eee9;
-border-radius:20px;
-overflow:hidden
-}
-.fill{
-height:100%;
-background:#23834b;
-border-radius:20px
-}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
-.actions button{width:auto;flex:1;min-width:90px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{
-border:1px solid var(--line);
-padding:8px;
-text-align:left;
-vertical-align:top
-}
-th{background:#edf5ee}
-.empty{color:var(--muted);padding:12px 0}
-
-/* MENU ADMIN */
-.admin-menu{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:12px;
-background:white;
-padding:17px;
-border:1px solid #dce9e6;
-border-radius:23px;
-box-shadow:0 5px 18px #0b594b0d;
-overflow:visible
-}
-.admin-menu button.menu-tile{
-width:100%;
-min-width:0;
-margin:0;
-padding:9px 4px 5px;
-background:transparent;
-color:#20342f;
-border:0;
-display:flex;
-flex-direction:column;
-align-items:center;
-gap:8px;
-box-shadow:none
-}
-.menu-icon{
-width:64px;
-height:64px;
-border-radius:20px;
-background:#eaf4f2;
-color:#087568;
-display:grid;
-place-items:center;
-font-size:30px;
-font-weight:700
-}
-.menu-label{
-font-size:12px;
-line-height:1.3;
-font-weight:700;
-text-align:center
-}
-.admin-menu button.menu-tile.active .menu-icon{
-background:#087568;
-color:white;
-box-shadow:0 7px 16px #08756835
-}
-
-/* DASHBOARD ADMIN */
-.admin-welcome{padding:5px 5px 12px}
-.eyebrow,.section-kicker{
-font-size:12px;
-letter-spacing:1.5px;
-font-weight:800;
-color:#087568
-}
-.admin-welcome h2{font-size:23px;margin:8px 0}
-.admin-welcome p{color:#647067;line-height:1.5;margin:0}
-.status-panel{padding:19px}
-.status-month{font-size:21px;font-weight:800;margin:8px 0}
-.status-total{
-display:flex;
-align-items:baseline;
-gap:5px;
-margin:5px 0 13px;
-color:#647067
-}
-.status-total strong{font-size:32px;color:#087568}
-.report-status-grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:8px;
-margin-top:15px
-}
-.report-status{
-border-radius:14px;
-padding:11px;
-background:#fff3c4;
-color:#80501d;
-display:grid;
-grid-template-columns:22px 1fr;
-gap:3px 5px;
-align-items:center
-}
-.report-status.is-sent{
-background:#e2f3ec;
-color:#086b58
-}
-.report-status>span{grid-row:span 3;font-size:18px}
-.report-status b{font-size:13px;overflow-wrap:anywhere}
-.report-status small{color:inherit}
-.report-status em{font-size:11px;font-style:normal}
-.total-card{
-background:linear-gradient(145deg,#07594f,#087568);
-color:white;
-border-radius:23px;
-padding:21px;
-margin:14px 0;
-box-shadow:0 8px 22px #07594f24;
-border-top:5px solid #c4a43a
-}
-.total-card-top{
-display:flex;
-justify-content:space-between;
-gap:8px;
-align-items:center;
-font-size:12px;
-letter-spacing:1px;
-font-weight:800
-}
-.month-chip{
-background:#ffffff22;
-border-radius:20px;
-padding:7px 10px;
-letter-spacing:0
-}
-.total-number{font-size:48px;font-weight:800;margin:12px 0}
-.total-number small{
-font-size:16px;
-color:#e0f2ed;
-font-weight:400
-}
-.total-breakdown{
-background:#ffffff16;
-border-radius:15px;
-padding:12px;
-line-height:2;
-color:#e2f2ed;
-font-size:12px
-}
-.total-breakdown b{color:white}
-.total-breakdown span{padding:0 4px;color:#b7d9d1}
-.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-.admin-stats .stat{background:#edf5f3;border-radius:15px}
-.class-count-grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:8px
-}
-.class-count{
-display:flex;
-justify-content:space-between;
-gap:5px;
-padding:11px;
-background:#f1f7f5;
-border-radius:12px;
-font-size:12px
-}
-.class-count b{color:#087568;font-size:16px}
-
-@media(min-width:680px){
-.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.admin-menu{grid-template-columns:repeat(5,minmax(0,1fr))}
-.report-status-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.class-count-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media print{
-header,.tabs,button,.no-print{display:none!important}
-body{background:white}
-main{max-width:none;padding:0}
-.panel{box-shadow:none;break-inside:avoid}
-}
+:root{--g:#075e54;--g2:#0b786b;--bg:#eef7f5;--line:#d8e7e3;--ink:#172522;--muted:#65736f;--soft:#e8f3f0;--gold:#e5c34b;--red:#a52b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(145deg,#064e46,#08786b);color:#fff;padding:26px 17px 76px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 20% 25%,transparent 0 28px,#ffffff12 29px 30px,transparent 31px),radial-gradient(circle at 80% 65%,transparent 0 40px,#ffffff10 41px 42px,transparent 43px);background-size:150px 130px;pointer-events:none}
+.header-inner{max-width:1050px;margin:auto;position:relative;z-index:1}header h1{font-size:25px;text-align:center;margin:10px 0 7px}header p{text-align:center;color:#d4ebe5;margin:0;font-size:14px}
+main{max-width:1050px;margin:-48px auto 30px;padding:0 14px;position:relative;z-index:2}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 5px 18px #164e4110}
+h2{font-size:21px;margin:0 0 15px}h3{font-size:17px;margin:14px 0 9px}
+label{display:block;font-weight:700;font-size:14px;margin:11px 0 6px}
+input,select,textarea,button{font:inherit;width:100%;padding:12px;border:1px solid #cbdad6;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}button{background:var(--g2);color:white;border:0;font-weight:700;margin-top:9px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--g)}button.danger{background:#fee2e2;color:var(--red)}button:disabled{opacity:.5}
+.hidden{display:none!important}.muted,small{color:var(--muted);font-size:12px}.status{padding:11px;border-radius:11px;background:#edf5ee;margin:10px 0;font-size:13px;white-space:pre-wrap}
+.tabs{display:flex;gap:9px;overflow:auto;margin:12px 0;padding:5px 0}.tabs button{width:auto;min-width:max-content;margin:0;padding:11px 15px;border-radius:12px}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:20px}
+.shortcut{border:0;background:transparent;color:var(--ink);padding:0;margin:0;text-align:center;font-weight:700}
+.shortcut .ico{width:76px;height:76px;margin:auto auto 9px;border-radius:23px;background:#e9f3f1;color:var(--g);display:grid;place-items:center;font-size:32px}
+.shortcut.active .ico{background:var(--g2);color:white;box-shadow:0 7px 15px #075e5430}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:15px;background:#edf5f1;border-radius:15px}.stat b{display:block;font-size:25px;color:var(--g);margin-bottom:4px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.student{display:grid;grid-template-columns:minmax(0,1fr) 125px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.student select{padding:8px}
+.pill{display:inline-block;background:#e7f0e8;color:var(--g);padding:5px 9px;border-radius:20px;font-size:12px}
+.track{height:10px;background:#e8eee9;border-radius:20px;overflow:hidden}.fill{height:100%;background:#16836e;border-radius:20px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{width:auto;flex:1;min-width:90px}
+table{border-collapse:collapse;font-size:12px}th,td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:middle}th{background:#edf5f1}
+.empty{color:var(--muted);padding:12px 0}.hero-stat{background:linear-gradient(145deg,#075e54,#0b786b);color:white;border-top:5px solid var(--gold);padding:22px;border-radius:22px;margin:12px 0;box-shadow:0 5px 18px #164e4115}.hero-stat b{font-size:44px;display:block;margin:14px 0 3px}.hero-stat .pill{background:#ffffff25;color:white}
+.status-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}
+.status-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status-chip{background:#fff3c4;color:#85511b;padding:13px;border-radius:13px;font-weight:700}
+@media(min-width:680px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media print{header,.tabs,button,.no-print{display:none!important}body{background:white}main{max-width:none;padding:0;margin:0}.panel{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
-
 <body>
-
-<header>
-<h1>PRESENSI GENERUS SS1</h1>
-<p>Presensi dan laporan kegiatan TPA</p>
-</header>
-
+<header><div class="header-inner"><h1>PRESENSI GENERUS SS1</h1><p>Presensi dan laporan kegiatan TPA</p></div></header>
 <main>
-
 <section id="login" class="panel">
 <h2>Masuk Aplikasi</h2>
-<label>Email</label>
-<input id="email" type="email" autocomplete="username">
-<label>Password</label>
-<input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn">Masuk</button>
-<div id="loginMsg" class="status hidden"></div>
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Masuk</button><div id="loginMsg" class="status hidden"></div>
 <p class="muted">Masuk menggunakan akun Admin atau akun Guru yang sudah terdaftar.</p>
 </section>
-
 <section id="app" class="hidden">
-<div class="panel">
-<div class="row">
-<div>
-<b id="welcome">Pengguna</b>
-<div id="roleInfo" class="muted"></div>
-</div>
-<button id="logoutBtn" class="secondary" style="max-width:105px">Keluar</button>
-</div>
-</div>
-
-<div id="tabs" class="tabs"></div>
-<div id="view"></div>
+<div class="panel"><div class="row"><div><b id="welcome">Pengguna</b><div id="roleInfo" class="muted"></div></div><button id="logoutBtn" class="secondary" style="max-width:105px">Keluar</button></div></div>
+<div id="shortcuts" class="panel admin-shortcuts hidden"></div>
+<div id="tabs" class="tabs"></div><div id="view"></div>
 </section>
-
 </main>
-
 <script type="module">
-
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import{getFirestore,doc,getDoc,getDocs,collection,query,where,addDoc,setDoc,updateDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-
-const firebaseConfig={
-apiKey:'AIzaSyBI5sLc4fLEsf42nACqIqTO38SXweNiYw8',
-authDomain:'generus-ss1-final.firebaseapp.com',
-projectId:'generus-ss1-final',
-storageBucket:'generus-ss1-final.firebasestorage.app',
-messagingSenderId:'61901553027',
-appId:'1:61901553027:web:8317678a3db5821b95cab6',
-measurementId:'G-4M9G53KF1J'
-};
-
-const appFb=initializeApp(firebaseConfig);
-const auth=getAuth(appFb);
-const db=getFirestore(appFb);
-const $=id=>document.getElementById(id);
-
-const classes=[
-['paud-sd1','PAUD / SD Kelas 1'],
-['sd2','SD Kelas 2'],
-['sd3','SD Kelas 3'],
-['sd4','SD Kelas 4'],
-['sd5','SD Kelas 5'],
-['sd6','SD Kelas 6'],
-['praremaja','Praremaja'],
-['remaja','Remaja'],
-['pranikah','Pranikah']
-];
-
-const young=['praremaja','remaja','pranikah'];
-const caberawit=classes.slice(0,6).map(x=>x[0]);
-
-const materialFields=[
-['writing','Menulis / Makna'],
-['reading','Bacaan'],
-['surah','Hafalan Surat'],
-['prayer','Hafalan Doa'],
-['dalil','Hafalan Dalil'],
-['character','29 Karakter'],
-['worship','Praktik Ibadah'],
-['other','Materi Lainnya']
-];
-
+const firebaseConfig={apiKey:'AIzaSyBI5sLc4fLEsf42nACqIqTO38SXweNiYw8',authDomain:'generus-ss1-final.firebaseapp.com',projectId:'generus-ss1-final',storageBucket:'generus-ss1-final.firebasestorage.app',messagingSenderId:'61901553027',appId:'1:61901553027:web:8317678a3db5821b95cab6',measurementId:'G-4M9G53KF1J'};
+const appFb=initializeApp(firebaseConfig),auth=getAuth(appFb),db=getFirestore(appFb),$=id=>document.getElementById(id);
+const classes=[['paud-sd1','PAUD / SD Kelas 1'],['sd2','SD Kelas 2'],['sd3','SD Kelas 3'],['sd4','SD Kelas 4'],['sd5','SD Kelas 5'],['sd6','SD Kelas 6'],['praremaja','Praremaja'],['remaja','Remaja'],['pranikah','Pranikah']];
+const young=['praremaja','remaja','pranikah'],caberawit=classes.slice(0,6).map(x=>x[0]);
+const materialFields=[['writing','Menulis / Makna'],['reading','Bacaan'],['surah','Hafalan Surat'],['prayer','Hafalan Doa'],['dalil','Hafalan Dalil'],['character','29 Karakter'],['worship','Praktik Ibadah'],['other','Materi Lainnya']];
 let user=null,profile=null,tab='';
-
 const clsName=id=>(classes.find(x=>x[0]===id)||[id||'-',id||'-'])[1];
-
-const today=()=>{
-const d=new Date();
-return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-};
-
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const monthNow=()=>today().slice(0,7);
-
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const say=(id,s)=>{
-$(id).textContent=s;
-$(id).classList.remove('hidden');
-};
-
+const say=(id,s)=>{$(id).textContent=s;$(id).classList.remove('hidden')};
 const options=(v='')=>classes.map(([id,n])=>`<option value="${id}" ${id===v?'selected':''}>${n}</option>`).join('');
-
 const show=h=>{$('view').innerHTML=h};
-
-async function all(col){
-const s=await getDocs(collection(db,col));
-return s.docs.map(d=>({id:d.id,...d.data()}));
-}
-
-async function students(active){
-const s=await getDocs(query(collection(db,'students'),where('active','==',active)));
-return s.docs.map(d=>({id:d.id,...d.data()}));
-}
-
-/* MENU NAVIGASI */
-
+async function all(col){const s=await getDocs(collection(db,col));return s.docs.map(d=>({id:d.id,...d.data()}))}
+async function students(active){const s=await getDocs(query(collection(db,'students'),where('active','==',active)));return s.docs.map(d=>({id:d.id,...d.data()}))}
 function tabs(){
-const a=profile.role==='admin'
-?[
-['home','Ringkasan','▦'],
-['teachers','Data Guru','♙'],
-['students','Data Santri','♧'],
-['reports','Laporan Bulanan','▤'],
-['percent','Persentase','◔']
-]
-:[
-['home','Beranda','⌂'],
-['attendance','Presensi','✓'],
-['report','Laporan Bulanan','✎']
-];
-
-$('tabs').className=profile.role==='admin'
-?'tabs admin-menu':'tabs';
-
-$('tabs').innerHTML=a.map(([id,n,icon])=>`
-<button data-tab="${id}"
-class="menu-tile ${tab===id?'active':''}">
-<span class="menu-icon">${icon}</span>
-<span class="menu-label">${n}</span>
-</button>
-`).join('');
-
-$('tabs').querySelectorAll('[data-tab]')
-.forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+const a=profile.role==='admin'?[['home','Ringkasan'],['teachers','Data Guru'],['students','Data Santri'],['reports','Laporan Bulanan'],['percent','Persentase']]:[['home','Beranda'],['attendance','Presensi'],['report','Laporan Bulanan']];
+$('tabs').innerHTML=a.map(([id,n])=>`<button data-tab="${id}" class="${tab===id?'':'secondary'}">${n}</button>`).join('');
+$('tabs').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+if(profile.role==='admin'){
+$('shortcuts').classList.remove('hidden');
+$('shortcuts').innerHTML=a.map(([id,n],i)=>`<button class="shortcut ${tab===id?'active':''}" data-shortcut="${id}"><span class="ico">${['▦','♙','♧','▤','◷'][i]}</span>${n}</button>`).join('');
+$('shortcuts').querySelectorAll('[data-shortcut]').forEach(b=>b.onclick=()=>openTab(b.dataset.shortcut));
+}else $('shortcuts').classList.add('hidden');
 }
-
-async function openTab(t){
-tab=t;
-tabs();
-
-try{
-if(t==='home')return profile.role==='admin'?adminHome():teacherHome();
-if(t==='teachers')return teachersView();
-if(t==='students')return studentsView();
-if(t==='attendance')return attendanceView();
-if(t==='report')return reportForm();
-if(t==='reports')return reportsView();
-if(t==='percent')return percentView();
-}catch(e){
-show(`<div class="status">Gagal memuat: ${esc(e.code||'')} ${esc(e.message)}</div>`);
-}
-}
-
-/* DASHBOARD ADMIN */
-
+async function openTab(t){tab=t;tabs();try{if(t==='home')return profile.role==='admin'?adminHome():teacherHome();if(t==='teachers')return teachersView();if(t==='students')return studentsView();if(t==='attendance')return attendanceView();if(t==='report')return reportForm();if(t==='reports')return reportsView();if(t==='percent')return percentView()}catch(e){show(`<div class="status">Gagal memuat: ${esc(e.code||'')} ${esc(e.message)}</div>`)}}
 async function adminHome(){
-
-const[ss,us,rs]=await Promise.all([
-students(true),
-all('users'),
-all('monthlyReports')
-]);
-
-const count=Object.fromEntries(
-classes.map(([id])=>[id,0])
-);
-
-ss.forEach(s=>{
-if(count[s.classId]!==undefined)count[s.classId]++;
-});
-
-const reportKeys=new Set(
-rs.map(r=>r.classId+'_'+r.month)
-);
-
-const month=monthNow();
-const teachers=us.filter(x=>x.role==='teacher');
-
-const sent=teachers.filter(t=>
-reportKeys.has(t.classId+'_'+month)
-).length;
-
-const totalCaberawit=caberawit.reduce(
-(a,c)=>a+count[c],0
-);
-
-const totalYoung=young.reduce(
-(a,c)=>a+count[c],0
-);
-
-show(`
-<div class="admin-welcome">
-<div class="eyebrow">DASHBOARD ADMIN</div>
-<h2>Ringkasan GENERUS SS1</h2>
-<p>Pantau data santri, aktivitas Guru, dan laporan bulanan dalam satu tempat.</p>
-</div>
-
-<div class="panel status-panel">
-<div class="section-kicker">STATUS LAPORAN GURU</div>
-<div class="status-month">${esc(month)}</div>
-
-<div class="status-total">
-<strong>${sent}</strong>
-<span>/ ${teachers.length} Guru mengirim</span>
-</div>
-
-<div class="track">
-<div class="fill" style="width:${teachers.length?Math.round(sent/teachers.length*100):0}%"></div>
-</div>
-
-<div class="report-status-grid">
-${teachers.map(t=>{
-const done=reportKeys.has(t.classId+'_'+month);
-return `
-<div class="report-status ${done?'is-sent':'is-pending'}">
-<span>${done?'✓':'◷'}</span>
-<b>${esc(t.name||'Guru')}</b>
-<small>${esc(clsName(t.classId))}</small>
-<em>${done?'Sudah mengirim':'Belum mengirim'}</em>
-</div>`;
-}).join('')||'<p class="empty">Belum ada profil guru.</p>'}
-</div>
-</div>
-
-<div class="total-card">
-<div class="total-card-top">
-<span>TOTAL SANTRI AKTIF</span>
-<span class="month-chip">BULAN AKTIF</span>
-</div>
-
-<div class="total-number">
-${ss.length}
-<small>Orang</small>
-</div>
-
-<div class="total-breakdown">
-Caberawit <b>${totalCaberawit}</b>
-<span>·</span>
-Praremaja <b>${count.praremaja}</b>
-<span>·</span>
-Remaja <b>${count.remaja}</b>
-<span>·</span>
-Pranikah <b>${count.pranikah}</b>
-<span>·</span>
-Muda-mudi <b>${totalYoung}</b>
-</div>
-</div>
-
-<div class="panel">
-<div class="section-kicker">RINGKASAN DATA</div>
-
-<div class="grid admin-stats">
-<div class="stat">
-<b>${ss.length}</b>Santri aktif
-</div>
-<div class="stat">
-<b>${teachers.length}</b>Guru terdaftar
-</div>
-<div class="stat">
-<b>${rs.length}</b>Laporan tersimpan
-</div>
-<div class="stat">
-<b>${classes.length}</b>Kelas
-</div>
-</div>
-
-<h3>Jumlah Santri Per Kelas</h3>
-
-<div class="class-count-grid">
-${classes.map(([id,n])=>`
-<div class="class-count">
-<span>${n}</span>
-<b>${count[id]}</b>
-</div>
-`).join('')}
-</div>
-</div>
-`);
+const[ss,us,rs]=await Promise.all([students(true),all('users'),all('monthlyReports')]);
+const count=Object.fromEntries(classes.map(([id])=>[id,0]));ss.forEach(s=>{if(count[s.classId]!==undefined)count[s.classId]++});
+const month=monthNow(),teachers=us.filter(x=>x.role==='teacher'),sent=new Set(rs.filter(r=>r.month===month).map(r=>r.classId));
+show(`<h2>Ringkasan</h2>
+<div class="grid"><div class="stat"><b>${ss.length}</b>Santri aktif</div><div class="stat"><b>${teachers.length}</b>Guru</div><div class="stat"><b>${rs.length}</b>Laporan tersimpan</div><div class="stat"><b>${classes.length}</b>Kelas</div></div>
+<div class="status-card"><div class="muted">Status laporan bulan ini</div><h2 style="margin:5px 0 14px">${month}</h2><b style="font-size:25px;color:var(--g)">${teachers.filter(t=>sent.has(t.classId)).length}/${teachers.length}</b> guru sudah mengirim
+<div class="track" style="margin:12px 0"><div class="fill" style="width:${teachers.length?teachers.filter(t=>sent.has(t.classId)).length/teachers.length*100:0}%"></div></div>
+<div class="status-chips">${teachers.map(t=>`<div class="status-chip">${sent.has(t.classId)?'✓':'◷'} ${esc(t.name||clsName(t.classId))}</div>`).join('')||'<p class="empty">Belum ada akun guru.</p>'}</div></div>
+<div class="hero-stat"><span style="letter-spacing:2px;font-weight:bold">TOTAL SANTRI AKTIF</span><span class="pill" style="float:right">Data aktif</span><b>${ss.length} <span style="font-size:18px">Santri</span></b><div style="background:#ffffff20;padding:13px;border-radius:13px">Caberawit ${caberawit.reduce((a,c)=>a+count[c],0)} &nbsp;·&nbsp; Praremaja ${count.praremaja} &nbsp;·&nbsp; Remaja ${count.remaja} &nbsp;·&nbsp; Pranikah ${count.pranikah}</div></div>
+<div class="panel"><h3>Jumlah Santri per Kelas</h3>${classes.map(([id,n])=>`<div class="listitem">${n}<b style="float:right">${count[id]}</b></div>`).join('')}<div class="listitem"><b>Muda-mudi (gabungan)</b><b style="float:right">${young.reduce((a,c)=>a+count[c],0)}</b></div></div>`);
 }
-
-/* DASHBOARD GURU */
-
 async function teacherHome(){
-
-show(`<h2>Beranda Guru</h2><div class="panel">Memuat ringkasan kelas...</div>`);
-
-try{
-const c=profile.classId,m=monthNow();
-
-const [ss,aa,rr,allAtt]=await Promise.all([
-getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),
-getDocs(query(collection(db,'attendance'),where('classId','==',c),where('date','==',today()))),
-getDoc(doc(db,'monthlyReports',c+'_'+m)),
-getDocs(query(collection(db,'attendance'),where('classId','==',c)))
-]);
-
-const ats=allAtt.docs.map(d=>d.data()).filter(x=>(x.date||'').startsWith(m));
-
-const pct=ats.length?Math.round(100*ats.filter(x=>x.status==='Hadir').length/ats.length):null;
-
-show(`<h2>Beranda Guru</h2>
-<p><span class="pill">${esc(clsName(c))}</span></p>
-
-<div class="grid">
-<div class="stat"><b>${ss.size}</b>Santri aktif</div>
-<div class="stat"><b>${aa.size}</b>Presensi hari ini</div>
-<div class="stat"><b>${pct===null?'—':pct+'%'}</b>Kehadiran bulan ini</div>
-<div class="stat"><b>${rr.exists()?'Sudah':'Belum'}</b>Laporan bulan ini</div>
-</div>
-
-<div class="panel">
-<h3>Ringkasan bulan ${esc(m)}</h3>
-<p>Persentase pencapaian materi: <b>${rr.exists()?(rr.data().achievement||0)+'%':'Belum ada data'}</b></p>
-<p class="muted">Gunakan menu Presensi untuk mencatat kehadiran dan Laporan Bulanan untuk mengirim atau memperbaiki laporan.</p>
-</div>`);
-
-}catch(e){
-show(`<h2>Beranda Guru</h2><div class="status">Gagal memuat ringkasan: ${esc(e.code||'')} ${esc(e.message)}</div>`);
+const c=profile.classId,m=monthNow();const[ss,aa,rr]=await Promise.all([getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),getDocs(query(collection(db,'attendance'),where('classId','==',c),where('date','==',today()))),getDoc(doc(db,'monthlyReports',c+'_'+m))]);
+const at=await getDocs(query(collection(db,'attendance'),where('classId','==',c)));const arr=at.docs.map(d=>d.data()).filter(x=>(x.date||'').startsWith(m));const pct=arr.length?Math.round(100*arr.filter(x=>x.status==='Hadir').length/arr.length):null;
+show(`<h2>Beranda Guru</h2><p><span class="pill">${esc(clsName(c))}</span></p><div class="grid"><div class="stat"><b>${ss.size}</b>Santri aktif</div><div class="stat"><b>${aa.size}</b>Presensi hari ini</div><div class="stat"><b>${pct===null?'—':pct+'%'}</b>Kehadiran bulan ini</div><div class="stat"><b>${rr.exists()?'Sudah':'Belum'}</b>Laporan bulan ini</div></div><div class="panel"><h3>Nama Santri</h3>${ss.docs.map(d=>`<div class="listitem">${esc(d.data().name)}</div>`).join('')||'<p class="empty">Belum ada santri aktif.</p>'}</div>`);
 }
-}
-
-/* DATA SANTRI */
-
 async function studentsView(){
-
-const[active,archived]=await Promise.all([
-students(true),students(false)
-]);
-
-const render=(arr,isArchived)=>arr.map(s=>`
-<div class="listitem">
-<b>${esc(s.name)}</b><br>
-<small>${esc(clsName(s.classId))} · ${esc(s.gender||'-')}</small>
-<div class="actions">
-<button class="secondary" data-edit-student="${s.id}">Edit</button>
-${isArchived
-?`<button data-restore="${s.id}">Pulihkan</button>`
-:`<button class="danger" data-archive="${s.id}">Arsipkan</button>`}
-</div>
-</div>
-`).join('')||'<p class="empty">Tidak ada data.</p>';
-
-show(`<h2>Data Santri</h2>
-
-<div class="panel">
-<h3>Tambah Santri</h3>
-<label>Nama lengkap</label>
-<input id="newName">
-<label>Kelas</label>
-<select id="newClass">${options()}</select>
-<label>Jenis kelamin</label>
-<select id="newGender">
-<option>Laki-laki</option>
-<option>Perempuan</option>
-</select>
-<button id="addStudent">Simpan Santri</button>
-<div id="studentMsg" class="status hidden"></div>
-</div>
-
-<div class="panel">
-<h3>Santri Aktif (${active.length})</h3>
-${render(active,false)}
-</div>
-
-<div class="panel">
-<h3>Arsip Santri (${archived.length})</h3>
-${render(archived,true)}
-</div>`);
-
-$('addStudent').onclick=async()=>{
-const name=$('newName').value.trim();
-if(!name)return alert('Isi nama santri.');
-
-try{
-await addDoc(collection(db,'students'),{
-name,
-classId:$('newClass').value,
-gender:$('newGender').value,
-active:true,
-createdAt:serverTimestamp(),
-createdBy:user.uid
-});
-studentsView();
-}catch(e){
-say('studentMsg','Gagal: '+e.message);
-}
-};
-
-document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{
-if(confirm('Arsipkan santri? Riwayat presensi tetap tersimpan.')){
-await updateDoc(doc(db,'students',b.dataset.archive),{
-active:false,
-archivedAt:serverTimestamp()
-});
-studentsView();
-}
-});
-
-document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{
-await updateDoc(doc(db,'students',b.dataset.restore),{
-active:true,
-restoredAt:serverTimestamp()
-});
-studentsView();
-});
-
+const[active,archived]=await Promise.all([students(true),students(false)]);
+const render=(arr,old)=>arr.map(s=>`<div class="listitem"><b>${esc(s.name)}</b><br><small>${esc(clsName(s.classId))} · ${esc(s.gender||'-')}</small><div class="actions"><button class="secondary" data-edit-student="${s.id}">Edit</button>${old?`<button data-restore="${s.id}">Pulihkan</button>`:`<button class="danger" data-archive="${s.id}">Arsipkan</button>`}</div></div>`).join('')||'<p class="empty">Tidak ada data.</p>';
+show(`<h2>Data Santri</h2><div class="panel"><h3>Tambah Santri</h3><label>Nama lengkap</label><input id="newName"><label>Kelas</label><select id="newClass">${options()}</select><label>Jenis kelamin</label><select id="newGender"><option>Laki-laki</option><option>Perempuan</option></select><button id="addStudent">Simpan Santri</button><div id="studentMsg" class="status hidden"></div></div><div class="panel"><h3>Santri Aktif (${active.length})</h3>${render(active,false)}</div><div class="panel"><h3>Arsip Santri (${archived.length})</h3>${render(archived,true)}</div>`);
+$('addStudent').onclick=async()=>{const name=$('newName').value.trim();if(!name)return alert('Isi nama santri.');try{await addDoc(collection(db,'students'),{name,classId:$('newClass').value,gender:$('newGender').value,active:true,createdAt:serverTimestamp(),createdBy:user.uid});studentsView()}catch(e){say('studentMsg','Gagal: '+e.message)}};
+document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{if(confirm('Arsipkan santri? Riwayat tetap tersimpan.')){await updateDoc(doc(db,'students',b.dataset.archive),{active:false,archivedAt:serverTimestamp()});studentsView()}});
+document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,'students',b.dataset.restore),{active:true,restoredAt:serverTimestamp()});studentsView()});
 document.querySelectorAll('[data-edit-student]').forEach(b=>b.onclick=()=>editStudent(b.dataset.editStudent));
 }
-
-async function editStudent(id){
-
-const r=await getDoc(doc(db,'students',id));
-if(!r.exists())return;
-
-const s=r.data();
-
-show(`<h2>Edit Data Santri</h2>
-<div class="panel">
-<label>Nama</label>
-<input id="editName" value="${esc(s.name)}">
-<label>Kelas</label>
-<select id="editClass">${options(s.classId)}</select>
-<label>Jenis kelamin</label>
-<select id="editGender">
-<option ${s.gender==='Laki-laki'?'selected':''}>Laki-laki</option>
-<option ${s.gender==='Perempuan'?'selected':''}>Perempuan</option>
-</select>
-<button id="saveStudent">Simpan Perubahan</button>
-<button class="secondary" id="backStudents">Kembali</button>
-<div id="editMsg" class="status hidden"></div>
-</div>`);
-
-$('backStudents').onclick=studentsView;
-
-$('saveStudent').onclick=async()=>{
-const name=$('editName').value.trim();
-if(!name)return alert('Nama wajib diisi.');
-
-try{
-await updateDoc(doc(db,'students',id),{
-name,
-classId:$('editClass').value,
-gender:$('editGender').value,
-updatedAt:serverTimestamp()
-});
-studentsView();
-}catch(e){
-say('editMsg','Gagal: '+e.message);
-}
-};
-}
-
-/* DATA GURU */
-
+async function editStudent(id){const r=await getDoc(doc(db,'students',id));if(!r.exists())return;const s=r.data();show(`<h2>Edit Data Santri</h2><div class="panel"><label>Nama</label><input id="editName" value="${esc(s.name)}"><label>Kelas</label><select id="editClass">${options(s.classId)}</select><label>Jenis kelamin</label><select id="editGender"><option ${s.gender==='Laki-laki'?'selected':''}>Laki-laki</option><option ${s.gender==='Perempuan'?'selected':''}>Perempuan</option></select><button id="saveStudent">Simpan Perubahan</button><button class="secondary" id="backStudents">Kembali</button></div>`);$('backStudents').onclick=studentsView;$('saveStudent').onclick=async()=>{const name=$('editName').value.trim();if(!name)return alert('Nama wajib diisi.');await updateDoc(doc(db,'students',id),{name,classId:$('editClass').value,gender:$('editGender').value,updatedAt:serverTimestamp()});studentsView()}}
 async function teachersView(){
-
-const us=(await all('users')).filter(x=>x.role==='teacher');
-
-show(`<h2>Data Guru</h2>
-
-<div class="panel">
-<h3>Daftarkan / Perbarui Profil Guru</h3>
-<label>UID akun Firebase Authentication</label>
-<input id="teacherUid" placeholder="Tempel UID guru">
-<label>Nama guru</label>
-<input id="teacherName">
-<label>Kelas yang diampu</label>
-<select id="teacherClass">${options()}</select>
-<button id="saveTeacher">Simpan Profil Guru</button>
-<p class="muted">Mengubah nama atau kelas pada UID yang sama tidak mengubah akun login. Jangan bagikan password.</p>
-<div id="teacherMsg" class="status hidden"></div>
-</div>
-
-<div class="panel">
-<h3>Daftar Guru</h3>
-${us.map(t=>`
-<div class="listitem">
-<b>${esc(t.name||'Belum bernama')}</b><br>
-<small>${esc(clsName(t.classId))} · UID: ${esc(t.id)}</small>
-<button class="secondary" data-teacher-edit="${t.id}">Edit Profil</button>
-</div>
-`).join('')||'<p class="empty">Belum ada guru.</p>'}
-</div>`);
-
-$('saveTeacher').onclick=async()=>{
-const uid=$('teacherUid').value.trim();
-const name=$('teacherName').value.trim();
-
-if(!uid||!name)return alert('UID dan nama guru wajib diisi.');
-
-try{
-const ref=doc(db,'users',uid);
-const old=await getDoc(ref);
-
-await setDoc(ref,{
-name,
-role:'teacher',
-classId:$('teacherClass').value,
-...(!old.exists()?{createdAt:serverTimestamp()}:{updatedAt:serverTimestamp()})
-},{merge:true});
-
-teachersView();
-
-}catch(e){
-say('teacherMsg','Gagal: '+e.message);
+const us=(await all('users')).filter(x=>x.role==='teacher');show(`<h2>Data Guru</h2><div class="panel"><h3>Daftarkan / Perbarui Profil Guru</h3><label>UID akun Firebase Authentication</label><input id="teacherUid" placeholder="Tempel UID guru"><label>Nama guru</label><input id="teacherName"><label>Kelas yang diampu</label><select id="teacherClass">${options()}</select><button id="saveTeacher">Simpan Profil Guru</button><p class="muted">Mengubah profil tidak mengubah akun login. Jangan bagikan password.</p><div id="teacherMsg" class="status hidden"></div></div><div class="panel"><h3>Daftar Guru</h3>${us.map(t=>`<div class="listitem"><b>${esc(t.name||'Belum bernama')}</b><br><small>${esc(clsName(t.classId))} · UID: ${esc(t.id)}</small><button class="secondary" data-teacher-edit="${t.id}">Edit Profil</button></div>`).join('')||'<p class="empty">Belum ada guru.</p>'}</div>`);
+$('saveTeacher').onclick=async()=>{const uid=$('teacherUid').value.trim(),name=$('teacherName').value.trim();if(!uid||!name)return alert('UID dan nama wajib diisi.');try{const ref=doc(db,'users',uid),old=await getDoc(ref);await setDoc(ref,{name,role:'teacher',classId:$('teacherClass').value,...(!old.exists()?{createdAt:serverTimestamp()}:{updatedAt:serverTimestamp()})},{merge:true});teachersView()}catch(e){say('teacherMsg','Gagal: '+e.message)}};
+document.querySelectorAll('[data-teacher-edit]').forEach(b=>b.onclick=async()=>{const t=(await getDoc(doc(db,'users',b.dataset.teacherEdit))).data();$('teacherUid').value=b.dataset.teacherEdit;$('teacherName').value=t.name||'';$('teacherClass').value=t.classId||classes[0][0];window.scrollTo({top:0,behavior:'smooth'})});
 }
-};
-
-document.querySelectorAll('[data-teacher-edit]').forEach(b=>b.onclick=async()=>{
-const t=(await getDoc(doc(db,'users',b.dataset.teacherEdit))).data();
-$('teacherUid').value=b.dataset.teacherEdit;
-$('teacherName').value=t.name||'';
-$('teacherClass').value=t.classId||classes[0][0];
-window.scrollTo({top:0,behavior:'smooth'});
-});
-}
-
-/* PRESENSI GURU */
-
 async function attendanceView(){
-
-const c=profile.classId;
-let selectedDate=today();
-
-async function renderAttendance(){
-
-const date=selectedDate;
-
-const [ss,old]=await Promise.all([
-getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),
-getDocs(query(collection(db,'attendance'),where('classId','==',c),where('date','==',date)))
-]);
-
-const prior={};
-old.forEach(d=>prior[d.data().studentId]=d.data().status);
-
-const rows=ss.docs.map(d=>`
-<div class="student">
-<span>${esc(d.data().name)}</span>
-<select data-student="${d.id}">
-${['Hadir','Izin','Sakit','Tidak Hadir'].map(v=>`
-<option ${prior[d.id]===v?'selected':''}>${v}</option>
-`).join('')}
-</select>
-</div>
-`).join('');
-
-show(`<h2>Presensi Kelas</h2>
-<p><span class="pill">${esc(clsName(c))}</span></p>
-
-<div class="panel">
-<label>Tanggal kegiatan</label>
-<input id="attendanceDate" type="date" value="${date}" max="${today()}">
-<p class="muted">Pilih tanggal kegiatan sebenarnya. Guru dapat mengisi presensi untuk tanggal sebelumnya jika terlupa.</p>
-
-${rows||'<p class="empty">Belum ada santri aktif.</p>'}
-
-<button id="saveAttendance" ${ss.empty?'disabled':''}>Simpan Presensi</button>
-<div id="attMsg" class="status hidden"></div>
-</div>`);
-
-$('attendanceDate').onchange=async()=>{
-const v=$('attendanceDate').value;
-if(!v)return;
-
-if(v>today()){
-alert('Tanggal presensi tidak boleh melewati hari ini.');
-$('attendanceDate').value=selectedDate;
-return;
+const c=profile.classId;let selectedDate=today();
+async function renderAttendance(){const date=selectedDate;const[ss,old]=await Promise.all([getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),getDocs(query(collection(db,'attendance'),where('classId','==',c),where('date','==',date)))]);const prior={};old.forEach(d=>prior[d.data().studentId]=d.data().status);
+const rows=ss.docs.map(d=>`<div class="student"><span>${esc(d.data().name)}</span><select data-student="${d.id}">${['Hadir','Izin','Sakit','Tidak Hadir'].map(v=>`<option ${prior[d.id]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+show(`<h2>Presensi Kelas</h2><p><span class="pill">${esc(clsName(c))}</span></p><div class="panel"><label>Tanggal kegiatan</label><input id="attendanceDate" type="date" value="${date}" max="${today()}"><p class="muted">Pilih tanggal kegiatan sebenarnya.</p>${rows||'<p class="empty">Belum ada santri aktif.</p>'}<button id="saveAttendance" ${ss.empty?'disabled':''}>Simpan Presensi</button><div id="attMsg" class="status hidden"></div></div>`);
+$('attendanceDate').onchange=async()=>{const v=$('attendanceDate').value;if(!v)return;if(v>today()){alert('Tanggal tidak boleh melewati hari ini.');$('attendanceDate').value=selectedDate;return}selectedDate=v;await renderAttendance()};
+$('saveAttendance').onclick=async()=>{const btn=$('saveAttendance');btn.disabled=true;say('attMsg','Sedang menyimpan...');try{for(const el of document.querySelectorAll('[data-student]')){const sid=el.dataset.student;await setDoc(doc(db,'attendance',c+'_'+date+'_'+sid),{classId:c,date,studentId:sid,status:el.value,teacherUid:user.uid,updatedAt:serverTimestamp()},{merge:true})}say('attMsg','Presensi berhasil disimpan.')}catch(e){say('attMsg','Gagal: '+e.message)}finally{btn.disabled=false}};
+}await renderAttendance();
 }
-
-selectedDate=v;
-await renderAttendance();
-};
-
-$('saveAttendance').onclick=async()=>{
-const btn=$('saveAttendance');
-btn.disabled=true;
-say('attMsg','Sedang menyimpan presensi tanggal '+date+'...');
-
-try{
-for(const el of document.querySelectorAll('[data-student]')){
-const sid=el.dataset.student;
-
-await setDoc(doc(db,'attendance',c+'_'+date+'_'+sid),{
-classId:c,
-date,
-studentId:sid,
-status:el.value,
-teacherUid:user.uid,
-updatedAt:serverTimestamp()
-},{merge:true});
-}
-
-say('attMsg','Presensi tanggal '+date+' berhasil disimpan.');
-
-}catch(e){
-say('attMsg','Gagal menyimpan: '+(e.code||'')+' '+e.message);
-}finally{
-btn.disabled=false;
-}
-};
-}
-
-try{
-await renderAttendance();
-}catch(e){
-show(`<h2>Presensi Kelas</h2><div class="status">Gagal memuat presensi: ${esc(e.code||'')} ${esc(e.message)}</div>`);
-}
-}
-
-/* LAPORAN BULANAN GURU */
-
 async function reportForm(){
-
-const c=profile.classId,m=monthNow();
-
-show(`<h2>Laporan Bulanan</h2>
-
-<div class="panel">
-<label>Bulan laporan</label>
-<input id="reportMonth" type="month" value="${m}">
-
-<label>Pertemuan terlaksana</label>
-<input id="meetings" type="number" min="0">
-
-<h3>Materi yang disampaikan</h3>
-
-${materialFields.map(([k,n])=>`
-<label>${n}</label>
-<textarea id="mat_${k}"></textarea>
-`).join('')}
-
-<label>Persentase pencapaian materi (%)</label>
-<input id="achievement" type="number" min="0" max="100">
-
-<label>Kendala dan catatan</label>
-<textarea id="notes"></textarea>
-
-<button id="saveReport">Simpan Laporan Bulanan</button>
-<div id="reportMsg" class="status hidden"></div>
-</div>
-
-<p class="muted">Pilih bulan sebelumnya untuk memperbaiki laporan yang sudah dikirim.</p>`);
-
-async function load(){
-
-const mo=$('reportMonth').value;
-if(!mo)return;
-
-try{
-say('reportMsg','Memuat laporan...');
-
-const r=await getDoc(doc(db,'monthlyReports',c+'_'+mo));
-const d=r.exists()?r.data():{};
-
-if(r.exists()&&d.teacherUid&&d.teacherUid!==user.uid){
-throw Error('Laporan bulan ini tercatat atas akun guru lain. Hubungi Admin untuk memeriksa penugasan kelas.');
+const c=profile.classId,m=monthNow();show(`<h2>Laporan Bulanan</h2><div class="panel"><label>Bulan laporan</label><input id="reportMonth" type="month" value="${m}"><label>Pertemuan terlaksana</label><input id="meetings" type="number" min="0"><h3>Materi yang disampaikan</h3>${materialFields.map(([k,n])=>`<label>${n}</label><textarea id="mat_${k}"></textarea>`).join('')}<label>Persentase pencapaian materi (%)</label><input id="achievement" type="number" min="0" max="100"><label>Kendala dan catatan</label><textarea id="notes"></textarea><button id="saveReport">Simpan Laporan Bulanan</button><div id="reportMsg" class="status hidden"></div></div><p class="muted">Pilih bulan sebelumnya untuk memperbaiki laporan yang sudah dikirim.</p>`);
+async function load(){const mo=$('reportMonth').value;if(!mo)return;try{const r=await getDoc(doc(db,'monthlyReports',c+'_'+mo)),d=r.exists()?r.data():{};if(r.exists()&&d.teacherUid&&d.teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain. Hubungi Admin.');$('meetings').value=d.actualMeetings??'';$('achievement').value=d.achievement??'';$('notes').value=d.notes??'';materialFields.forEach(([k])=>$('mat_'+k).value=(d.materialDetails||{})[k]||'');$('reportMsg').classList.add('hidden')}catch(e){say('reportMsg','Gagal memuat: '+e.message)}}
+await load();$('reportMonth').onchange=load;
+$('saveReport').onclick=async()=>{const mo=$('reportMonth').value;if(!mo)return alert('Pilih bulan.');const btn=$('saveReport');btn.disabled=true;say('reportMsg','Sedang menyimpan...');try{const achievement=Number($('achievement').value||0),meetings=Number($('meetings').value||0);if(achievement<0||achievement>100)throw Error('Persentase harus 0 sampai 100.');if(meetings<0)throw Error('Jumlah pertemuan tidak valid.');const[ss,old]=await Promise.all([getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),getDoc(doc(db,'monthlyReports',c+'_'+mo))]);if(old.exists()&&old.data().teacherUid&&old.data().teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain.');const rosterSnapshot=ss.docs.map(d=>({studentId:d.id,name:d.data().name||'',gender:d.data().gender||''}));const materialDetails=Object.fromEntries(materialFields.map(([k])=>[k,$('mat_'+k).value.trim()]));const payload={classId:c,month:mo,actualMeetings:meetings,materialDetails,materials:Object.values(materialDetails).filter(Boolean).join('\n'),achievement,notes:$('notes').value.trim(),teacherUid:user.uid,teacherName:profile.name||'',rosterSnapshot,updatedAt:serverTimestamp()};if(!old.exists())payload.createdAt=serverTimestamp();await setDoc(doc(db,'monthlyReports',c+'_'+mo),payload,{merge:true});say('reportMsg','Laporan berhasil disimpan.')}catch(e){say('reportMsg','Gagal menyimpan: '+e.message)}finally{btn.disabled=false}};
 }
-
-$('meetings').value=d.actualMeetings??'';
-$('achievement').value=d.achievement??'';
-$('notes').value=d.notes??'';
-
-materialFields.forEach(([k])=>{
-$('mat_'+k).value=(d.materialDetails||{})[k]||'';
-});
-
-$('reportMsg').classList.add('hidden');
-
-}catch(e){
-say('reportMsg','Gagal memuat laporan: '+(e.code?e.code+' — ':'')+e.message);
-}
-}
-
-await load();
-$('reportMonth').onchange=load;
-
-$('saveReport').onclick=async()=>{
-
-const mo=$('reportMonth').value;
-if(!mo)return alert('Pilih bulan.');
-
-const btn=$('saveReport');
-btn.disabled=true;
-say('reportMsg','Sedang menyimpan laporan...');
-
-try{
-
-const achievement=Number($('achievement').value||0);
-const meetings=Number($('meetings').value||0);
-
-if(!Number.isFinite(achievement)||achievement<0||achievement>100)
-throw Error('Persentase pencapaian harus antara 0 sampai 100.');
-
-if(!Number.isFinite(meetings)||meetings<0)
-throw Error('Jumlah pertemuan tidak valid.');
-
-const [ss,old]=await Promise.all([
-getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),
-getDoc(doc(db,'monthlyReports',c+'_'+mo))
-]);
-
-if(old.exists()&&old.data().teacherUid&&old.data().teacherUid!==user.uid)
-throw Error('Laporan ini tercatat atas akun guru lain. Hubungi Admin untuk memeriksa penugasan kelas.');
-
-const rosterSnapshot=ss.docs.map(d=>({
-studentId:d.id,
-name:d.data().name||'',
-gender:d.data().gender||''
-}));
-
-const materialDetails=Object.fromEntries(
-materialFields.map(([k])=>[k,$('mat_'+k).value.trim()])
-);
-
-const payload={
-classId:c,
-month:mo,
-actualMeetings:meetings,
-materialDetails,
-materials:Object.values(materialDetails).filter(Boolean).join('\n'),
-achievement,
-notes:$('notes').value.trim(),
-teacherUid:user.uid,
-teacherName:profile.name||'',
-rosterSnapshot,
-updatedAt:serverTimestamp()
-};
-
-if(!old.exists())payload.createdAt=serverTimestamp();
-
-await setDoc(doc(db,'monthlyReports',c+'_'+mo),payload,{merge:true});
-
-say('reportMsg','Laporan berhasil disimpan.');
-
-}catch(e){
-say('reportMsg','Gagal menyimpan laporan: '+(e.code?' '+e.code+' — ':'')+e.message);
-}finally{
-btn.disabled=false;
-}
-};
-}
-
-/* CETAK PDF */
-
-function rosterFor(x,current){
-if(Array.isArray(x.rosterSnapshot))return x.rosterSnapshot;
-return current.filter(s=>s.classId===x.classId).map(s=>({
-studentId:s.id,
-name:s.name,
-gender:s.gender
-}));
-}
-
-function printPdf(x,roster){
-
-const boys=roster.filter(s=>s.gender==='Laki-laki');
-const girls=roster.filter(s=>s.gender==='Perempuan');
-const d=x.materialDetails||{};
-
-const rows=materialFields.map(([k,n])=>`
-<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>
-`).join('');
-
-const list=a=>a.length?a.map(s=>`<li>${esc(s.name)}</li>`).join(''):'<li>-</li>';
-
-const w=window.open('','_blank');
-if(!w)return alert('Izinkan pop-up untuk mencetak PDF.');
-
-w.document.write(`<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Laporan ${esc(x.month)}</title>
-<style>
-body{font:12px Arial;margin:25px;line-height:1.5}
-h1,h2{text-align:center;color:#14532d}
-table{width:100%;border-collapse:collapse}
-td,th{border:1px solid #aaa;padding:7px;text-align:left}
-th{background:#edf5ee}
-.meta{padding:10px;border:1px solid #aaa}
-@page{size:A4;margin:15mm}
-</style>
-</head>
-<body>
-<h1>PRESENSI GENERUS SS1</h1>
-<h2>LAPORAN KEGIATAN BULANAN</h2>
-
-<div class="meta">
-Bulan: ${esc(x.month)}<br>
-Guru: ${esc(x.teacherName||'-')}<br>
-Kelas: ${esc(clsName(x.classId))}<br>
-Pertemuan: ${x.actualMeetings||0}<br>
-Pencapaian materi: ${x.achievement||0}%
-</div>
-
-<h3>Santri laki-laki (${boys.length})</h3>
-<ul>${list(boys)}</ul>
-
-<h3>Santri perempuan (${girls.length})</h3>
-<ul>${list(girls)}</ul>
-
-<h3>Materi</h3>
-<table>${rows}</table>
-
-<h3>Kendala dan catatan</h3>
-<p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p>
-
-<script>
-window.onload=()=>setTimeout(()=>window.print(),300)
-<\/script>
-</body>
-</html>`);
-
-w.document.close();
-}
-
-/* LAPORAN ADMIN */
-
+function rosterFor(x,current){return Array.isArray(x.rosterSnapshot)?x.rosterSnapshot:current.filter(s=>s.classId===x.classId).map(s=>({studentId:s.id,name:s.name,gender:s.gender}))}
+function printPdf(x,roster){const boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan'),d=x.materialDetails||{};const rows=materialFields.map(([k,n])=>`<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>`).join(''),list=a=>a.length?a.map(s=>`<li>${esc(s.name)}</li>`).join(''):'<li>-</li>';const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak PDF.');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Laporan ${esc(x.month)}</title><style>body{font:12px Arial;margin:25px;line-height:1.5}h1,h2{text-align:center;color:#075e54}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:7px;text-align:left}th{background:#edf5ee}.meta{padding:10px;border:1px solid #aaa}@page{size:A4;margin:15mm}</style></head><body><h1>PRESENSI GENERUS SS1</h1><h2>LAPORAN KEGIATAN BULANAN</h2><div class="meta">Bulan: ${esc(x.month)}<br>Guru: ${esc(x.teacherName||'-')}<br>Kelas: ${esc(clsName(x.classId))}<br>Pertemuan: ${x.actualMeetings||0}<br>Pencapaian materi: ${x.achievement||0}%</div><h3>Santri laki-laki (${boys.length})</h3><ul>${list(boys)}</ul><h3>Santri perempuan (${girls.length})</h3><ul>${list(girls)}</ul><h3>Materi</h3><table>${rows}</table><h3>Kendala dan catatan</h3><p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
 async function reportsView(){
-
-const[rs,ss]=await Promise.all([
-all('monthlyReports'),
-students(true)
-]);
-
-rs.sort((a,b)=>(b.month||'').localeCompare(a.month||''));
-
-show(`<h2>Laporan Bulanan</h2>
-
-<div class="panel">
-<label>Filter bulan</label>
-<select id="reportFilter">
-<option value="">Semua bulan</option>
-${[...new Set(rs.map(x=>x.month))].sort().reverse().map(m=>`
-<option>${esc(m)}</option>
-`).join('')}
-</select>
-
-<label>Filter kelas</label>
-<select id="classFilter">
-<option value="">Semua kelas</option>
-${options()}
-</select>
-
-<div id="reportsList"></div>
-</div>`);
-
-function render(){
-
-const mo=$('reportFilter').value;
-const c=$('classFilter').value;
-
-const arr=rs.filter(x=>
-(!mo||x.month===mo)&&(!c||x.classId===c)
-);
-
-$('reportsList').innerHTML=arr.map(x=>{
-
-const roster=rosterFor(x,ss);
-const boys=roster.filter(s=>s.gender==='Laki-laki');
-const girls=roster.filter(s=>s.gender==='Perempuan');
-
-return `<div class="panel">
-
-<h3>${esc(x.month)} · ${esc(clsName(x.classId))}</h3>
-
-<p>Guru: <b>${esc(x.teacherName||'-')}</b> · Pertemuan: ${x.actualMeetings||0} · Pencapaian: ${x.achievement||0}%</p>
-
-<p>Laki-laki: ${boys.length} · Perempuan: ${girls.length}</p>
-
-<details>
-<summary>Lihat nama santri dan materi</summary>
-
-<p><b>Santri laki-laki:</b> ${boys.map(s=>esc(s.name)).join(', ')||'-'}</p>
-
-<p><b>Santri perempuan:</b> ${girls.map(s=>esc(s.name)).join(', ')||'-'}</p>
-
-${materialFields.map(([k,n])=>`
-<p><b>${n}:</b> ${esc((x.materialDetails||{})[k]||'-')}</p>
-`).join('')}
-
-<p><b>Catatan:</b> ${esc(x.notes||'-')}</p>
-</details>
-
-${Array.isArray(x.rosterSnapshot)?'':'<p class="muted">Laporan lama: daftar santri menggunakan data kelas saat ini, bukan snapshot historis.</p>'}
-
-<div class="actions">
-<button class="secondary" data-print="${x.id}">Cetak / PDF</button>
-</div>
-
-</div>`;
-}).join('')||'<p class="empty">Belum ada laporan.</p>';
-
-document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{
-const x=rs.find(r=>r.id===b.dataset.print);
-printPdf(x,rosterFor(x,ss));
-});
+const[rs,ss]=await Promise.all([all('monthlyReports'),students(true)]);rs.sort((a,b)=>(b.month||'').localeCompare(a.month||''));show(`<h2>Laporan Bulanan</h2><div class="panel"><label>Filter bulan</label><select id="reportFilter"><option value="">Semua bulan</option>${[...new Set(rs.map(x=>x.month))].sort().reverse().map(m=>`<option>${esc(m)}</option>`).join('')}</select><label>Filter kelas</label><select id="classFilter"><option value="">Semua kelas</option>${options()}</select><div id="reportsList"></div></div>`);
+function render(){const mo=$('reportFilter').value,c=$('classFilter').value,arr=rs.filter(x=>(!mo||x.month===mo)&&(!c||x.classId===c));$('reportsList').innerHTML=arr.map(x=>{const roster=rosterFor(x,ss),boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan');return `<div class="panel"><h3>${esc(x.month)} · ${esc(clsName(x.classId))}</h3><p>Guru: <b>${esc(x.teacherName||'-')}</b> · Pertemuan: ${x.actualMeetings||0} · Pencapaian: ${x.achievement||0}%</p><p>Laki-laki: ${boys.length} · Perempuan: ${girls.length}</p><details><summary>Lihat nama santri dan materi</summary><p><b>Santri laki-laki:</b> ${boys.map(s=>esc(s.name)).join(', ')||'-'}</p><p><b>Santri perempuan:</b> ${girls.map(s=>esc(s.name)).join(', ')||'-'}</p>${materialFields.map(([k,n])=>`<p><b>${n}:</b> ${esc((x.materialDetails||{})[k]||'-')}</p>`).join('')}<p><b>Catatan:</b> ${esc(x.notes||'-')}</p></details><div class="actions"><button class="secondary" data-print="${x.id}">Cetak / PDF</button></div></div>`}).join('')||'<p class="empty">Belum ada laporan.</p>';document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{const x=rs.find(r=>r.id===b.dataset.print);printPdf(x,rosterFor(x,ss))})}
+$('reportFilter').onchange=render;$('classFilter').onchange=render;render();
 }
-
-$('reportFilter').onchange=render;
-$('classFilter').onchange=render;
-render();
-}
-
-/* GRAFIK PERSENTASE */
-
 async function percentView(){
-
-show(`<h2>Persentase</h2>
-
-<div class="panel">
-
-<label>Tahun laporan</label>
-<input id="percentYear" type="number" min="2020" max="2100" value="${today().slice(0,4)}">
-
-<label>Kelompok / kelas</label>
-<select id="percentClass">
-<option value="all">Semua kelas (gabungan)</option>
-${classes.map(([id,n])=>`<option value="${id}">${n}</option>`).join('')}
-<option value="sdCombined">SD Gabungan (PAUD / SD Kelas 1–6)</option>
-<option value="young">Muda-mudi (gabungan)</option>
-</select>
-
-<div class="tabs">
-<button id="attMode">Kehadiran</button>
-<button id="matMode" class="secondary">Pencapaian Materi</button>
-</div>
-
-<div id="percentResult"></div>
-</div>`);
-
+show(`<h2>Persentase</h2><div class="panel">
+<label>Tahun laporan</label><input id="percentYear" type="number" min="2020" max="2100" value="${today().slice(0,4)}">
+<label>Kelas</label><select id="percentClass"><option value="all">Semua kelas</option>${classes.map(([id,n])=>`<option value="${id}">${n}</option>`).join('')}<option value="sdCombined">SD Gabungan (PAUD / SD Kelas 1–6)</option><option value="young">Muda-mudi (gabungan)</option></select>
+<label>Bulan laporan</label><select id="percentMonth">${['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${i===new Date().getMonth()?'selected':''}>${n}</option>`).join('')}</select>
+<div class="tabs"><button id="attMode">Kehadiran</button><button id="matMode" class="secondary">Pencapaian Materi</button></div><div id="percentResult"></div></div>`);
 let mode='attendance';
-
-$('attMode').onclick=()=>{
-mode='attendance';
-$('attMode').className='';
-$('matMode').className='secondary';
-render();
-};
-
-$('matMode').onclick=()=>{
-mode='material';
-$('matMode').className='';
-$('attMode').className='secondary';
-render();
-};
-
-$('percentYear').onchange=render;
-$('percentClass').onchange=render;
-
-const monthNames=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-
+$('attMode').onclick=()=>{mode='attendance';$('attMode').className='';$('matMode').className='secondary';render()};
+$('matMode').onclick=()=>{mode='material';$('matMode').className='';$('attMode').className='secondary';render()};
+$('percentYear').onchange=render;$('percentMonth').onchange=render;$('percentClass').onchange=render;
+const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 async function render(){
-
 try{
-
-const year=String($('percentYear').value||today().slice(0,4));
-
-if(!/^\d{4}$/.test(year)){
-$('percentResult').innerHTML='<div class="status">Masukkan tahun dengan 4 angka.</div>';
-return;
-}
-
-const selected=$('percentClass').value;
-
-const ids=selected==='all'
-?classes.map(x=>x[0])
-:selected==='sdCombined'
-?caberawit
-:selected==='young'
-?young
-:[selected];
-
-const [at,rs]=await Promise.all([
-all('attendance'),
-all('monthlyReports')
-]);
-
-const monthly=Array.from({length:12},(_,i)=>{
-
-const mo=year+'-'+String(i+1).padStart(2,'0');
-
-const a=at.filter(x=>
-ids.includes(x.classId)&&(x.date||'').startsWith(mo)
-);
-
-const r=rs.filter(x=>
-ids.includes(x.classId)&&x.month===mo
-);
-
-const value=mode==='attendance'
-?(a.length?100*a.filter(x=>x.status==='Hadir').length/a.length:null)
-:(r.length?r.reduce((sum,x)=>sum+Number(x.achievement||0),0)/r.length:null);
-
-return{
-label:monthNames[i],
-value,
-count:mode==='attendance'?a.length:r.length
-};
-});
-
-const W=720,H=320,L=48,R=15,T=25,B=48;
-
-const x=i=>L+i*(W-L-R)/11;
-const y=v=>T+(100-v)*(H-T-B)/100;
-
-let grid='';
-
-[0,25,50,75,100].forEach(v=>{
-grid+=`
-<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#dce7dd"/>
-<text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#647067">${v}%</text>
-`;
-});
-
-let segments=[],current=[];
-
-monthly.forEach((p,i)=>{
-if(p.value===null){
-if(current.length)segments.push(current);
-current=[];
+const year=String($('percentYear').value),month=$('percentMonth').value,selected=$('percentClass').value;
+if(!/^\d{4}$/.test(year))throw Error('Masukkan tahun dengan 4 angka.');
+const ids=selected==='all'?classes.map(x=>x[0]):selected==='sdCombined'?caberawit:selected==='young'?young:[selected];
+const first=year+'-'+month+'-01',lastDay=new Date(Number(year),Number(month),0).getDate(),last=year+'-'+month+'-'+String(lastDay).padStart(2,'0');
+const[ss,at,rs]=await Promise.all([students(true),all('attendance'),all('monthlyReports')]);
+const roster=ss.filter(s=>ids.includes(s.classId)).sort((a,b)=>classes.findIndex(x=>x[0]===a.classId)-classes.findIndex(x=>x[0]===b.classId)||(a.name||'').localeCompare(b.name||'','id'));
+const monthAtt=at.filter(x=>ids.includes(x.classId)&&(x.date||'')>=first&&(x.date||'')<=last);
+const monthReports=rs.filter(x=>ids.includes(x.classId)&&x.month===year+'-'+month);
+const group=selected==='all'?'Semua kelas':selected==='sdCombined'?'SD Gabungan':selected==='young'?'Muda-mudi':clsName(selected);
+if(mode==='attendance'){
+const map={};monthAtt.forEach(a=>map[a.studentId+'_'+a.date]=a.status);
+let H=0,I=0,S=0,A=0;monthAtt.forEach(a=>{if(a.status==='Hadir')H++;else if(a.status==='Izin')I++;else if(a.status==='Sakit')S++;else if(a.status==='Tidak Hadir')A++});
+const total=monthAtt.length,pct=total?Math.round(H/total*100):0,days=Array.from({length:lastDay},(_,i)=>i+1);
+const rows=roster.map(s=>{let h=0,i=0,sk=0,a=0;const cells=days.map(day=>{const date=year+'-'+month+'-'+String(day).padStart(2,'0'),st=map[s.id+'_'+date]||'';if(st==='Hadir')h++;if(st==='Izin')i++;if(st==='Sakit')sk++;if(st==='Tidak Hadir')a++;const code={'Hadir':'H','Izin':'I','Sakit':'S','Tidak Hadir':'A'}[st]||'-';const color=st==='Hadir'?'#166534':st==='Tidak Hadir'?'#991b1b':st?'#a16207':'#9ca3af';return `<td style="text-align:center;min-width:34px;font-weight:bold;color:${color}">${code}</td>`}).join('');const n=h+i+sk+a;return `<tr><td style="position:sticky;left:0;background:white;min-width:145px;z-index:1"><b>${esc(s.name)}</b><br><small>${esc(clsName(s.classId))}</small></td>${cells}<td>${h}</td><td>${i}</td><td>${sk}</td><td>${a}</td><td><b>${n?Math.round(h/n*100)+'%':'-'}</b></td></tr>`}).join('');
+$('percentResult').innerHTML=`<h3>Presensi Harian · ${months[Number(month)-1]} ${year}</h3><p class="muted">${esc(group)}</p><div class="grid"><div class="stat"><b>${roster.length}</b>Total Santri</div><div class="stat"><b>${pct}%</b>Kehadiran</div><div class="stat"><b>${H}</b>Hadir</div><div class="stat"><b>${I+S+A}</b>Izin / Sakit / Tidak Hadir</div></div><div class="panel"><b>Keterangan:</b> H = Hadir · I = Izin · S = Sakit · A = Tidak Hadir · - = Belum ada catatan</div><div class="panel"><h3>Presensi Harian Setiap Santri</h3><p class="muted">Geser tabel ke samping untuk melihat tanggal 1–${lastDay}.</p><div style="overflow-x:auto;max-width:100%"><table style="white-space:nowrap;font-size:11px"><thead><tr><th style="position:sticky;left:0;background:#edf5ee;z-index:2;min-width:145px">Nama Santri</th>${days.map(d=>`<th style="text-align:center;min-width:34px">${d}</th>`).join('')}<th>H</th><th>I</th><th>S</th><th>A</th><th>%</th></tr></thead><tbody>${rows||`<tr><td colspan="${days.length+6}">Belum ada santri aktif.</td></tr>`}</tbody></table></div></div><div class="panel"><h3>Rekapitulasi Presensi</h3><div class="listitem">Hadir <b style="float:right">${H}</b></div><div class="listitem">Izin <b style="float:right">${I}</b></div><div class="listitem">Sakit <b style="float:right">${S}</b></div><div class="listitem">Tidak Hadir <b style="float:right">${A}</b></div><div class="listitem">Total catatan <b style="float:right">${total}</b></div><p class="muted">Hari tanpa catatan tidak dihitung sebagai ketidakhadiran.</p></div>`;
 }else{
-current.push([x(i),y(p.value)]);
+const data=Array.from({length:12},(_,i)=>{const mo=year+'-'+String(i+1).padStart(2,'0'),r=rs.filter(x=>ids.includes(x.classId)&&x.month===mo);return{label:months[i],value:r.length?r.reduce((s,x)=>s+Number(x.achievement||0),0)/r.length:null,count:r.length}});
+const W=720,H=320,L=48,R=15,T=25,B=48,x=i=>L+i*(W-L-R)/11,y=v=>T+(100-v)*(H-T-B)/100;
+let grid='';[0,25,50,75,100].forEach(v=>grid+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#dce7dd"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#647067">${v}%</text>`);
+let seg=[],cur=[];data.forEach((p,i)=>{if(p.value===null){if(cur.length)seg.push(cur);cur=[]}else cur.push([x(i),y(p.value)])});if(cur.length)seg.push(cur);
+const lines=seg.map(a=>a.length>1?`<polyline points="${a.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0b786b" stroke-width="3"/>`:'').join('');
+const points=data.map((p,i)=>p.value===null?'':`<circle cx="${x(i)}" cy="${y(p.value)}" r="5" fill="#0b786b"/><text x="${x(i)}" y="${y(p.value)-11}" text-anchor="middle" font-size="10" fill="#075e54">${Math.round(p.value)}%</text>`).join('');
+const labels=data.map((p,i)=>`<text x="${x(i)}" y="${H-15}" text-anchor="middle" font-size="11" fill="#647067">${p.label}</text>`).join('');
+const filled=data.filter(p=>p.value!==null),avg=filled.length?Math.round(filled.reduce((s,p)=>s+p.value,0)/filled.length):null;
+$('percentResult').innerHTML=`<h3>Grafik Pencapaian Materi · ${year}</h3><p class="muted">${esc(group)}</p><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto">${grid}${lines}${points}${labels}</svg></div><div class="grid"><div class="stat"><b>${avg===null?'—':avg+'%'}</b>Rata-rata pencapaian</div><div class="stat"><b>${filled.length}/12</b>Bulan dengan data</div></div><h3>Rincian Pencapaian Materi</h3>${data.map(p=>`<div class="listitem"><b>${p.label}</b><span style="float:right">${p.value===null?'Belum ada data':Math.round(p.value)+'%'}</span><div class="track"><div class="fill" style="width:${p.value||0}%"></div></div><small>${p.count} laporan bulanan</small></div>`).join('')}`;
 }
-});
-
-if(current.length)segments.push(current);
-
-const lines=segments.map(seg=>seg.length>1
-?`<polyline points="${seg.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#166534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
-:'').join('');
-
-const points=monthly.map((p,i)=>p.value===null?'':`
-<circle cx="${x(i)}" cy="${y(p.value)}" r="5" fill="#166534">
-<title>${p.label}: ${Math.round(p.value)}%</title>
-</circle>
-<text x="${x(i)}" y="${y(p.value)-11}" text-anchor="middle" font-size="10" fill="#14532d">${Math.round(p.value)}%</text>
-`).join('');
-
-const labels=monthly.map((p,i)=>`
-<text x="${x(i)}" y="${H-15}" text-anchor="middle" font-size="11" fill="#647067">${p.label}</text>
-`).join('');
-
-const populated=monthly.filter(p=>p.value!==null);
-
-const avg=populated.length
-?Math.round(populated.reduce((s,p)=>s+p.value,0)/populated.length)
-:null;
-
-const groupName=selected==='all'
-?'Semua kelas (gabungan)'
-:selected==='sdCombined'
-?'SD Gabungan (PAUD / SD Kelas 1–6)'
-:selected==='young'
-?'Muda-mudi (gabungan)'
-:clsName(selected);
-
-const details=monthly.map(p=>`
-<div class="listitem">
-<b>${p.label}</b>
-<span style="float:right">${p.value===null?'Belum ada data':Math.round(p.value)+'%'}</span>
-<div class="track">
-<div class="fill" style="width:${p.value===null?0:p.value}%"></div>
-</div>
-<small>${p.count} ${mode==='attendance'?'catatan presensi':'laporan bulanan'}</small>
-</div>
-`).join('');
-
-$('percentResult').innerHTML=`
-
-<h3>${mode==='attendance'?'Grafik Persentase Kehadiran':'Grafik Persentase Pencapaian Materi'} · ${esc(year)}</h3>
-
-<p class="muted">${esc(groupName)}</p>
-
-<div style="width:100%;overflow-x:auto">
-<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Januari sampai Desember" style="width:100%;min-width:540px;height:auto">
-${grid}${lines}${points}${labels}
-</svg>
-</div>
-
-<div class="grid">
-<div class="stat">
-<b>${avg===null?'—':avg+'%'}</b>
-Rata-rata bulan yang memiliki data
-</div>
-<div class="stat">
-<b>${populated.length}/12</b>
-Bulan dengan data
-</div>
-</div>
-
-<h3>Rincian per bulan</h3>
-${details}
-
-<p class="muted">
-${mode==='attendance'
-?'Persentase = catatan Hadir dibagi seluruh catatan presensi tersimpan.'
-:'Persentase = rata-rata pencapaian materi dari laporan bulanan.'}
-Bulan tanpa data tidak dihitung sebagai 0%.
-</p>
-`;
-
-}catch(e){
-$('percentResult').innerHTML=`<div class="status">Gagal memuat persentase: ${esc(e.code||'')} ${esc(e.message)}</div>`;
+}catch(e){$('percentResult').innerHTML=`<div class="status">Gagal memuat: ${esc(e.code||'')} ${esc(e.message)}</div>`}
 }
-}
-
 await render();
 }
-
-/* LOGIN */
-
-$('loginBtn').onclick=async()=>{
-
-try{
-$('loginBtn').disabled=true;
-say('loginMsg','Sedang masuk...');
-
-await signInWithEmailAndPassword(
-auth,
-$('email').value.trim(),
-$('password').value
-);
-
-$('loginMsg').classList.add('hidden');
-
-}catch(e){
-say('loginMsg','Gagal masuk: '+e.message);
-}finally{
-$('loginBtn').disabled=false;
-}
-};
-
+$('loginBtn').onclick=async()=>{try{$('loginBtn').disabled=true;say('loginMsg','Sedang masuk...');await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('loginMsg').classList.add('hidden')}catch(e){say('loginMsg','Gagal masuk: '+e.message)}finally{$('loginBtn').disabled=false}};
 $('logoutBtn').onclick=()=>signOut(auth);
-
-/* PEMERIKSAAN AKUN */
-
-onAuthStateChanged(auth,async u=>{
-
-user=u;
-
-if(!u){
-$('login').classList.remove('hidden');
-$('app').classList.add('hidden');
-return;
-}
-
-try{
-
-const p=await getDoc(doc(db,'users',u.uid));
-
-if(!p.exists())
-throw Error('Profil pengguna belum terdaftar di Firestore. Hubungi Admin.');
-
-profile=p.data();
-
-if(!['admin','teacher'].includes(profile.role))
-throw Error('Peran akun tidak dikenali.');
-
-if(profile.role==='teacher'&&!profile.classId)
-throw Error('Kelas guru belum ditentukan oleh Admin.');
-
-$('login').classList.add('hidden');
-$('app').classList.remove('hidden');
-
-$('welcome').textContent=profile.role==='admin'
-?'Halo, Ilham!'
-:'Halo, '+(profile.name||'Guru');
-
-$('roleInfo').textContent=profile.role==='admin'
-?'Administrator'
-:'Guru · '+clsName(profile.classId);
-
-tab='home';
-openTab('home');
-
-}catch(e){
-
-await signOut(auth);
-$('login').classList.remove('hidden');
-say('loginMsg',e.message);
-
-}
-
-});
-
+onAuthStateChanged(auth,async u=>{user=u;if(!u){$('login').classList.remove('hidden');$('app').classList.add('hidden');return}try{const p=await getDoc(doc(db,'users',u.uid));if(!p.exists())throw Error('Profil pengguna belum terdaftar di Firestore. Hubungi Admin.');profile=p.data();if(!['admin','teacher'].includes(profile.role))throw Error('Peran akun tidak dikenali.');if(profile.role==='teacher'&&!profile.classId)throw Error('Kelas guru belum ditentukan oleh Admin.');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=profile.role==='admin'?'Halo, Ilham!':'Halo, '+(profile.name||'Guru');$('roleInfo').textContent=profile.role==='admin'?'Administrator':'Guru · '+clsName(profile.classId);tab='home';openTab('home')}catch(e){await signOut(auth);$('login').classList.remove('hidden');say('loginMsg',e.message)}});
 </script>
 </body>
 </html>

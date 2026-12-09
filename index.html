@@ -92,16 +92,17 @@ const say=(id,s)=>{$(id).textContent=s;$(id).classList.remove('hidden')};
 const options=(v='')=>classes.map(([id,n])=>`<option value="${id}" ${id===v?'selected':''}>${n}</option>`).join('');
 const show=h=>{$('view').innerHTML=h};
 async function all(col){const s=await getDocs(collection(db,col));return s.docs.map(d=>({id:d.id,...d.data()}))}
-async function students(active){const s=await getDocs(query(collection(db,'students'),where('active','==',active)));return s.docs.map(d=>({id:d.id,...d.data()}))}function tabs(){
+async function students(active){const s=await getDocs(query(collection(db,'students'),where('active','==',active)));return s.docs.map(d=>({id:d.id,...d.data()}))}
+function tabs(){
 const a=profile.role==='admin'
 ?[['home','Ringkasan','▦'],['teachers','Data Guru','♙'],['students','Data Santri','♧'],['reports','Laporan Bulanan','▤'],['percent','Persentase','◷']]
-:[['home','Beranda','⌂'],['attendance','Presensi','▣'],['report','Laporan Bulanan','▤'],['reportArchive','Lihat & Unduh Laporan Bulanan','▤']];
+:[['home','Beranda','⌂'],['attendance','Presensi Harian','▣'],['report','Laporan Bulanan','▤']];
 $('tabs').classList.add('hidden');
 $('shortcuts').classList.remove('hidden');
 $('shortcuts').innerHTML=a.map(([id,n,ico])=>`<button class="shortcut ${tab===id?'active':''}" data-shortcut="${id}"><span class="ico">${ico}</span>${n}</button>`).join('');
 $('shortcuts').querySelectorAll('[data-shortcut]').forEach(b=>b.onclick=()=>openTab(b.dataset.shortcut));
 }
-async function openTab(t){tab=t;tabs();try{if(t==='home')return profile.role==='admin'?adminHome():teacherHome();if(t==='teachers')return teachersView();if(t==='students')return studentsView();if(t==='attendance')return attendanceView();if(t==='report')return reportForm();if(t==='reportArchive')return teacherReportsView();if(t==='reports')return reportsView();if(t==='percent')return percentView()}catch(e){show(`<div class="status">Gagal memuat: ${esc(e.code||'')} ${esc(e.message)}</div>`)}}
+async function openTab(t){tab=t;tabs();try{if(t==='home')return profile.role==='admin'?adminHome():teacherHome();if(t==='teachers')return teachersView();if(t==='students')return studentsView();if(t==='attendance')return attendanceView();if(t==='report')return reportForm();if(t==='reports')return reportsView();if(t==='percent')return percentView()}catch(e){show(`<div class="status">Gagal memuat: ${esc(e.code||'')} ${esc(e.message)}</div>`)}}
 async function adminHome(){
 const[ss,us,rs]=await Promise.all([students(true),all('users'),all('monthlyReports')]);
 const count=Object.fromEntries(classes.map(([id])=>[id,0]));ss.forEach(s=>{if(count[s.classId]!==undefined)count[s.classId]++});
@@ -139,8 +140,7 @@ show(`<h2>Beranda Guru</h2>
 async function studentsView(){
 const[active,archived]=await Promise.all([students(true),students(false)]);
 const render=(arr,old)=>arr.map(s=>`<div class="listitem"><b>${esc(s.name)}</b><br><small>${esc(clsName(s.classId))} · ${esc(s.gender||'-')}</small><div class="actions"><button class="secondary" data-edit-student="${s.id}">Edit</button>${old?`<button data-restore="${s.id}">Pulihkan</button>`:`<button class="danger" data-archive="${s.id}">Arsipkan</button>`}</div></div>`).join('')||'<p class="empty">Tidak ada data.</p>';
-show(`<h2>Data Santri</h2><div class="panel"><h3>Tambah Santri</h3><label>Nama lengkap</label><input id="newName"><label>Kelas</label><select id="newClass">${options()}</select><label>Jenis kelamin</label><select id="newGender"><option>Laki-laki</option><option>Perempuan</option></select><button id="addStudent">Simpan Santri</button><div id="studentMsg" class="status hidden"></div></div><div class="panel"><h3>Santri Aktif (${active.length})</h3>${render(active,false)}</div><div class="panel"><h3>Arsip Santri (${archived.length})</h3>${render(archived,true)}</div>`);
-$('addStudent').onclick=async()=>{const name=$('newName').value.trim();if(!name)return alert('Isi nama santri.');try{await addDoc(collection(db,'students'),{name,classId:$('newClass').value,gender:$('newGender').value,active:true,createdAt:serverTimestamp(),createdBy:user.uid});studentsView()}catch(e){say('studentMsg','Gagal: '+e.message)}};
+show(`<h2>Data Santri</h2><div class="panel"><h3>Tambah Santri</h3><label>Nama lengkap</label><input id="newName"><label>Kelas</label><select id="newClass">${options()}</select><label>Jenis kelamin</label><select id="newGender"><option>Laki-laki</option><option>Perempuan</option></select><button id="addStudent">Simpan Santri</button><div id="studentMsg" class="status hidden"></div></div><div class="panel"><h3>Santri Aktif (${active.length})</h3>${render(active,false)}</div><div class="panel"><h3>Arsip Santri (${archived.length})</h3>${render(archived,true)}</div>`);$('addStudent').onclick=async()=>{const name=$('newName').value.trim();if(!name)return alert('Isi nama santri.');try{await addDoc(collection(db,'students'),{name,classId:$('newClass').value,gender:$('newGender').value,active:true,createdAt:serverTimestamp(),createdBy:user.uid});studentsView()}catch(e){say('studentMsg','Gagal: '+e.message)}};
 document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{if(confirm('Arsipkan santri? Riwayat tetap tersimpan.')){await updateDoc(doc(db,'students',b.dataset.archive),{active:false,archivedAt:serverTimestamp()});studentsView()}});
 document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,'students',b.dataset.restore),{active:true,restoredAt:serverTimestamp()});studentsView()});
 document.querySelectorAll('[data-edit-student]').forEach(b=>b.onclick=()=>editStudent(b.dataset.editStudent));
@@ -150,7 +150,8 @@ async function teachersView(){
 const us=(await all('users')).filter(x=>x.role==='teacher');show(`<h2>Data Guru</h2><div class="panel"><h3>Daftarkan / Perbarui Profil Guru</h3><label>UID akun Firebase Authentication</label><input id="teacherUid" placeholder="Tempel UID guru"><label>Nama guru</label><input id="teacherName"><label>Kelas yang diampu</label><select id="teacherClass">${options()}</select><button id="saveTeacher">Simpan Profil Guru</button><p class="muted">Mengubah profil tidak mengubah akun login. Jangan bagikan password.</p><div id="teacherMsg" class="status hidden"></div></div><div class="panel"><h3>Daftar Guru</h3>${us.map(t=>`<div class="listitem"><b>${esc(t.name||'Belum bernama')}</b><br><small>${esc(clsName(t.classId))} · UID: ${esc(t.id)}</small><button class="secondary" data-teacher-edit="${t.id}">Edit Profil</button></div>`).join('')||'<p class="empty">Belum ada guru.</p>'}</div>`);
 $('saveTeacher').onclick=async()=>{const uid=$('teacherUid').value.trim(),name=$('teacherName').value.trim();if(!uid||!name)return alert('UID dan nama wajib diisi.');try{const ref=doc(db,'users',uid),old=await getDoc(ref);await setDoc(ref,{name,role:'teacher',classId:$('teacherClass').value,...(!old.exists()?{createdAt:serverTimestamp()}:{updatedAt:serverTimestamp()})},{merge:true});teachersView()}catch(e){say('teacherMsg','Gagal: '+e.message)}};
 document.querySelectorAll('[data-teacher-edit]').forEach(b=>b.onclick=async()=>{const t=(await getDoc(doc(db,'users',b.dataset.teacherEdit))).data();$('teacherUid').value=b.dataset.teacherEdit;$('teacherName').value=t.name||'';$('teacherClass').value=t.classId||classes[0][0];window.scrollTo({top:0,behavior:'smooth'})});
-}async function attendanceView(){
+}
+async function attendanceView(){
 const c=profile.classId;
 let selectedMonth=monthNow(),selectedDate=today();
 const monthLabel=mo=>{const [y,m]=mo.split('-');return new Date(Number(y),Number(m)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});};
@@ -163,17 +164,19 @@ const roster=ss.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').lo
 const daysInMonth=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7)),0).getDate();
 const monthRows=allAttendance.docs.map(d=>({id:d.id,...d.data()})).filter(a=>(a.date||'').startsWith(selectedMonth));
 const byStudentDate={};monthRows.forEach(a=>{byStudentDate[a.studentId+'_'+a.date]=a.status;});
-const dayRecords=monthRows.filter(a=>a.date===selectedDate),prior={};dayRecords.forEach(a=>{prior[a.studentId]=a.status;});
-const H=monthRows.filter(a=>a.status==='Hadir').length,T=monthRows.filter(a=>a.status==='Telat').length;
-const I=monthRows.filter(a=>a.status==='Izin').length,A=monthRows.filter(a=>a.status==='Tidak Hadir').length;
-const legacyS=monthRows.filter(a=>a.status==='Sakit').length,total=H+T+I+A+legacyS;
-const pct=total?Math.round((H+T)/total*100):0,days=Array.from({length:daysInMonth},(_,i)=>i+1);
-const code={'Hadir':'H','Izin':'I','Telat':'T','Tidak Hadir':'A','Sakit':'S'};
+const dayRecords=monthRows.filter(a=>a.date===selectedDate);
+const prior={};dayRecords.forEach(a=>prior[a.studentId]=a.status);
+const valid=['Hadir','Telat','Izin','Tidak Hadir','Sakit'];
+const total=monthRows.filter(a=>valid.includes(a.status)).length;
+const H=monthRows.filter(a=>a.status==='Hadir').length,T=monthRows.filter(a=>a.status==='Telat').length,I=monthRows.filter(a=>a.status==='Izin').length,A=monthRows.filter(a=>a.status==='Tidak Hadir').length,legacyS=monthRows.filter(a=>a.status==='Sakit').length;
+const pct=total?Math.round((H+T)/total*100):0;
+const days=Array.from({length:daysInMonth},(_,i)=>i+1);
 const rows=roster.map(s=>{
-let h=0,t=0,i=0,a=0,legacy=0;
+let h=0,i=0,t=0,legacy=0,a=0;
 const cells=days.map(day=>{
 const date=selectedMonth+'-'+String(day).padStart(2,'0'),st=byStudentDate[s.id+'_'+date]||'';
-if(st==='Hadir')h++;else if(st==='Telat')t++;else if(st==='Izin')i++;else if(st==='Tidak Hadir')a++;else if(st==='Sakit')legacy++;
+if(st==='Hadir')h++;else if(st==='Izin')i++;else if(st==='Telat')t++;else if(st==='Sakit')legacy++;else if(st==='Tidak Hadir')a++;
+const code={'Hadir':'H','Izin':'I','Telat':'T','Sakit':'S','Tidak Hadir':'A'};
 const color=(st==='Hadir'||st==='Telat')?'#08745f':st==='Tidak Hadir'?'#a52b35':st?'#a16207':'#9ca3af';
 return `<td style="text-align:center;min-width:34px;font-weight:bold;color:${color}">${code[st]||'-'}</td>`;
 }).join('');
@@ -216,13 +219,13 @@ $('attendanceMonth').onchange=async()=>{
 const v=$('attendanceMonth').value;if(!v)return;selectedMonth=v;
 const max=new Date(Number(v.slice(0,4)),Number(v.slice(5,7)),0).getDate();
 if(!selectedDate.startsWith(v))selectedDate=v+'-'+String(Math.min(Number(today().slice(8,10)),max)).padStart(2,'0');
-await renderAttendance();
+await renderAttendance();await dailyJournalView();
 };
 $('attendanceDate').onchange=async()=>{
 const v=$('attendanceDate').value;if(!v)return;
 if(!v.startsWith(selectedMonth)){alert('Tanggal harus berada pada bulan yang dipilih.');$('attendanceDate').value=selectedDate;return;}
 if(v>today()){alert('Tanggal presensi tidak boleh melewati hari ini.');$('attendanceDate').value=selectedDate;return;}
-selectedDate=v;await renderAttendance();
+selectedDate=v;await renderAttendance();await dailyJournalView();
 };
 $('saveAttendance').onclick=async()=>{
 const btn=$('saveAttendance');btn.disabled=true;say('attMsg','Sedang menyimpan presensi...');
@@ -231,201 +234,73 @@ for(const el of document.querySelectorAll('[data-student]')){
 const sid=el.dataset.student;
 await setDoc(doc(db,'attendance',c+'_'+selectedDate+'_'+sid),{classId:c,date:selectedDate,studentId:sid,status:el.value,teacherUid:user.uid,updatedAt:serverTimestamp()},{merge:true});
 }
-await renderAttendance();
+await renderAttendance();await dailyJournalView();
 if($('attMsg'))say('attMsg','Presensi tanggal '+selectedDate+' berhasil disimpan.');
 }catch(e){say('attMsg','Gagal menyimpan: '+(e.code||'')+' '+e.message);}
 finally{if($('saveAttendance'))$('saveAttendance').disabled=false;}
 };
 }
-await renderAttendance();
-}
-async function reportForm(){
+await renderAttendance();await dailyJournalView();
+}async function reportForm(){
 const c=profile.classId,m=monthNow();
-const help={
-writing:['Tuliskan menulis / makna yang disampaikan...','Tuliskan apa yang dipelajari santri, misalnya menulis Pegon, makna Al-Qur’an, makna dalil, atau makna hadis.'],
-reading:['Tuliskan bacaan yang disampaikan...','Tuliskan nama surat atau bacaan yang disampaikan kepada santri.'],
-surah:['Tuliskan hafalan surat yang disampaikan...','Tuliskan nama surat yang dihafalkan atau diulang oleh santri.'],
-prayer:['Tuliskan hafalan doa yang disampaikan...','Tuliskan nama doa yang dihafalkan atau dipraktikkan oleh santri.'],
-dalil:['Tuliskan hafalan dalil yang disampaikan...','Tuliskan dalil Al-Qur’an atau hadis yang dipelajari dan dihafalkan santri.'],
-character:['Tuliskan materi 29 Karakter yang disampaikan...','Tuliskan karakter yang dibahas beserta kegiatan atau contoh penerapannya.'],
-worship:['Tuliskan praktik ibadah yang dilaksanakan...','Contoh: praktik wudu, salat, bacaan salat, atau tata cara ibadah lainnya.'],
-other:['Tuliskan materi lainnya...','Isi materi tambahan di luar bagian-bagian di atas. Jika tidak ada, boleh dikosongkan.']
-};
-show(`<h2>Laporan Bulanan</h2><div class="panel">
-<label>Bulan laporan</label><input id="reportMonth" type="month" value="${m}">
-<label>Pertemuan terlaksana</label><input id="meetings" type="number" min="0" placeholder="Masukkan jumlah pertemuan yang terlaksana">
-<p class="muted">Isi jumlah pertemuan yang benar-benar dilaksanakan selama bulan laporan.</p>
-<h3>Materi yang disampaikan</h3>
-<p class="muted">Tuliskan materi yang diajarkan selama bulan laporan. Jika tidak ada materi pada bagian tertentu, bagian tersebut boleh dikosongkan.</p>
-${materialFields.map(([k,n])=>`<label>${n}</label><textarea id="mat_${k}" placeholder="${help[k][0]}"></textarea><p class="muted">${help[k][1]}</p>`).join('')}
-<label>Persentase pencapaian materi (%)</label><input id="achievement" type="number" min="0" max="100" placeholder="Contoh: 80">
-<p class="muted">Isi perkiraan persentase materi yang berhasil disampaikan atau dicapai pada bulan tersebut (0–100%).</p>
-<label>Kendala dan catatan</label><textarea id="notes" placeholder="Tuliskan kendala, perkembangan santri, atau catatan penting lainnya..."></textarea>
-<p class="muted">Tuliskan hambatan kegiatan, kehadiran, fasilitas, atau hal penting yang perlu diketahui Admin.</p>
-<button id="saveReport">Simpan Laporan Bulanan</button><div id="reportMsg" class="status hidden"></div>
-</div><p class="muted">Pilih bulan sebelumnya untuk memperbaiki laporan yang sudah dikirim.</p>`);
-async function load(){
-const mo=$('reportMonth').value;if(!mo)return;
-try{
-const r=await getDoc(doc(db,'monthlyReports',c+'_'+mo)),d=r.exists()?r.data():{};
-if(r.exists()&&d.teacherUid&&d.teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain. Hubungi Admin.');
-$('meetings').value=d.actualMeetings??'';$('achievement').value=d.achievement??'';$('notes').value=d.notes??'';
-materialFields.forEach(([k])=>$('mat_'+k).value=(d.materialDetails||{})[k]||'');
-$('reportMsg').classList.add('hidden');
-}catch(e){say('reportMsg','Gagal memuat: '+e.message);}
+const help={writing:['Tuliskan menulis / makna yang disampaikan...','Tuliskan apa yang dipelajari santri.'],reading:['Tuliskan bacaan yang disampaikan...','Tuliskan nama surat atau bacaan.'],surah:['Tuliskan hafalan surat...','Tuliskan surat yang dihafalkan atau diulang.'],prayer:['Tuliskan hafalan doa...','Tuliskan doa yang dipelajari.'],dalil:['Tuliskan hafalan dalil...','Tuliskan dalil Al-Qur’an atau hadis.'],character:['Tuliskan 29 Karakter...','Tuliskan karakter yang dibahas.'],worship:['Tuliskan praktik ibadah...','Contoh: wudu, salat, bacaan salat.'],other:['Tuliskan materi lainnya...','Boleh dikosongkan jika tidak ada.']};
+const isPranikah=c==='pranikah';
+const normalForm=`<label>Pertemuan terlaksana</label><input id="meetings" type="number" min="0" placeholder="Jumlah pertemuan yang terlaksana"><h3>Materi yang disampaikan</h3><p class="muted">Tuliskan materi selama bulan laporan.</p>${materialFields.map(([k,n])=>`<label>${n}</label><textarea id="mat_${k}" placeholder="${help[k][0]}"></textarea><p class="muted">${help[k][1]}</p>`).join('')}<label>Persentase pencapaian materi (%)</label><input id="achievement" type="number" min="0" max="100" placeholder="0–100">`;
+const pranikahForm=`<h3>Laporan Kegiatan Mingguan</h3><p class="muted">Tuliskan kegiatan yang benar-benar berlangsung pada setiap minggu. Minggu kelima boleh dikosongkan.</p>${[1,2,3,4,5].map(n=>`<label>Pertemuan Minggu Ke-${['Pertama','Kedua','Ketiga','Keempat','Kelima'][n-1]}</label><textarea id="week${n}" placeholder="Tuliskan kegiatan minggu ke-${n}..."></textarea>`).join('')}<label>Persentase Kehadiran (%)</label><input id="attendancePct" type="number" min="0" max="100" placeholder="0–100"><label>Tambahan</label><textarea id="extra" placeholder="Informasi tambahan (jika ada)..."></textarea>`;
+show(`<h2>Laporan Bulanan</h2><div class="panel"><label>Bulan laporan</label><input id="reportMonth" type="month" value="${m}">${isPranikah?pranikahForm:normalForm}<label>Kendala dan Catatan</label><textarea id="notes" placeholder="Tuliskan kendala dan catatan penting..."></textarea><button id="saveReport">Simpan Laporan Bulanan</button><div id="reportMsg" class="status hidden"></div><div id="teacherPdfArea"></div></div><p class="muted">Pilih bulan sebelumnya untuk melihat atau memperbaiki laporan yang sudah dikirim.</p>`);
+async function attendanceSummary(x,roster){
+ const rows=await all('attendance');
+ const monthRows=rows.filter(a=>a.classId===c&&(a.date||'').startsWith(x.month||''));
+ const byId={};roster.forEach(s=>byId[s.studentId]={name:s.name||'-',h:0,t:0,i:0,sk:0,a:0});
+ monthRows.forEach(a=>{const z=byId[a.studentId];if(!z)return;if(a.status==='Hadir')z.h++;else if(a.status==='Telat')z.t++;else if(a.status==='Izin')z.i++;else if(a.status==='Sakit')z.sk++;else if(a.status==='Tidak Hadir')z.a++;});
+ const recap=Object.values(byId).map(z=>{const total=z.h+z.t+z.i+z.sk+z.a;return {...z,total,pct:total?Math.round((z.h+z.t)/total*100):null};});
+ const total=monthRows.filter(a=>['Hadir','Telat','Izin','Sakit','Tidak Hadir'].includes(a.status)).length;
+ const present=monthRows.filter(a=>a.status==='Hadir'||a.status==='Telat').length;
+ return {recap,total,present,pct:total?Math.round(present/total*100):null};
 }
+async function showTeacherPdf(x){
+ const roster=Array.isArray(x.rosterSnapshot)?x.rosterSnapshot: (await students(true)).filter(s=>s.classId===c).map(s=>({studentId:s.id,name:s.name||'',gender:s.gender||''}));
+ const stats=await attendanceSummary(x,roster);
+ const perStudent=stats.recap.map(z=>`<tr><td>${esc(z.name)}</td><td>${z.h}</td><td>${z.t}</td><td>${z.i}</td><td>${z.sk}</td><td>${z.a}</td><td>${z.total}</td><td><b>${z.pct===null?'—':z.pct+'%'}</b></td></tr>`).join('');
+ $('teacherPdfArea').innerHTML=`<div class="status-card" style="margin-top:16px"><h3>Rekap Kehadiran Bulan ${esc(x.month)}</h3><div class="grid"><div class="stat"><b>${stats.pct===null?'—':stats.pct+'%'}</b>Persentase Kehadiran Kelas</div><div class="stat"><b>${stats.present}</b>Hadir termasuk Telat</div></div><p class="muted">Telat dihitung hadir. Hari/pertemuan tanpa catatan tidak dihitung sebagai tidak hadir.</p><div style="overflow-x:auto"><table style="width:100%;white-space:nowrap"><thead><tr><th>Nama Santri</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th>Total Catatan</th><th>% Hadir</th></tr></thead><tbody>${perStudent||'<tr><td colspan="8">Belum ada data santri.</td></tr>'}</tbody></table></div><button id="downloadTeacherPdf">Unduh Laporan PDF</button></div>`;
+ $('downloadTeacherPdf').onclick=()=>printTeacherReportPdf(x,roster,stats);
+}
+async function load(){const mo=$('reportMonth').value;if(!mo)return;try{const r=await getDoc(doc(db,'monthlyReports',c+'_'+mo)),d=r.exists()?r.data():{};if(r.exists()&&d.teacherUid&&d.teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain. Hubungi Admin.');$('notes').value=d.notes||'';if(isPranikah){[1,2,3,4,5].forEach(n=>$('week'+n).value=(d.weeklyActivities||{})[String(n)]||'');$('attendancePct').value=d.attendancePct??'';$('extra').value=d.extra||'';}else{$('meetings').value=d.actualMeetings??'';$('achievement').value=d.achievement??'';materialFields.forEach(([k])=>$('mat_'+k).value=(d.materialDetails||{})[k]||'');}if(r.exists())await showTeacherPdf({...d,month:mo,classId:c});else $('teacherPdfArea').innerHTML='';$('reportMsg').classList.add('hidden');}catch(e){say('reportMsg','Gagal memuat: '+e.message)}}
 await load();$('reportMonth').onchange=load;
-$('saveReport').onclick=async()=>{
-const mo=$('reportMonth').value;if(!mo)return alert('Pilih bulan.');
-const btn=$('saveReport');btn.disabled=true;say('reportMsg','Sedang menyimpan...');
-try{
-const achievement=Number($('achievement').value||0),meetings=Number($('meetings').value||0);
-if(achievement<0||achievement>100)throw Error('Persentase harus 0 sampai 100.');
-if(meetings<0)throw Error('Jumlah pertemuan tidak valid.');
-const[ss,old]=await Promise.all([getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),getDoc(doc(db,'monthlyReports',c+'_'+mo))]);
-if(old.exists()&&old.data().teacherUid&&old.data().teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain.');
-const rosterSnapshot=ss.docs.map(d=>({studentId:d.id,name:d.data().name||'',gender:d.data().gender||''}));
-const materialDetails=Object.fromEntries(materialFields.map(([k])=>[k,$('mat_'+k).value.trim()]));
-const payload={classId:c,month:mo,actualMeetings:meetings,materialDetails,materials:Object.values(materialDetails).filter(Boolean).join('\n'),achievement,notes:$('notes').value.trim(),teacherUid:user.uid,teacherName:profile.name||'',rosterSnapshot,updatedAt:serverTimestamp()};
-if(!old.exists())payload.createdAt=serverTimestamp();
-await setDoc(doc(db,'monthlyReports',c+'_'+mo),payload,{merge:true});
-say('reportMsg','Laporan berhasil disimpan.');
-}catch(e){say('reportMsg','Gagal menyimpan: '+(e.code?e.code+' — ':'')+e.message);}
-finally{btn.disabled=false;}
-};
+$('saveReport').onclick=async()=>{const mo=$('reportMonth').value;if(!mo)return alert('Pilih bulan.');const btn=$('saveReport');btn.disabled=true;say('reportMsg','Sedang menyimpan...');try{const[ss,old]=await Promise.all([getDocs(query(collection(db,'students'),where('classId','==',c),where('active','==',true))),getDoc(doc(db,'monthlyReports',c+'_'+mo))]);if(old.exists()&&old.data().teacherUid&&old.data().teacherUid!==user.uid)throw Error('Laporan tercatat atas akun guru lain. Hubungi Admin.');const rosterSnapshot=ss.docs.map(d=>({studentId:d.id,name:d.data().name||'',gender:d.data().gender||''}));const payload={classId:c,month:mo,teacherUid:user.uid,teacherName:profile.name||'',rosterSnapshot,notes:$('notes').value.trim(),reportType:isPranikah?'pranikah':'regular',updatedAt:serverTimestamp()};if(isPranikah){const attendancePct=Number($('attendancePct').value||0);if(attendancePct<0||attendancePct>100)throw Error('Persentase kehadiran harus 0–100.');payload.weeklyActivities=Object.fromEntries([1,2,3,4,5].map(n=>[String(n),$('week'+n).value.trim()]));payload.attendancePct=attendancePct;payload.extra=$('extra').value.trim();}else{const achievement=Number($('achievement').value||0),meetings=Number($('meetings').value||0);if(achievement<0||achievement>100||meetings<0)throw Error('Periksa jumlah pertemuan dan persentase materi.');const materialDetails=Object.fromEntries(materialFields.map(([k])=>[k,$('mat_'+k).value.trim()]));Object.assign(payload,{actualMeetings:meetings,materialDetails,materials:Object.values(materialDetails).filter(Boolean).join('\n'),achievement});}if(!old.exists())payload.createdAt=serverTimestamp();await setDoc(doc(db,'monthlyReports',c+'_'+mo),payload,{merge:true});say('reportMsg','Laporan berhasil disimpan.');await showTeacherPdf({...payload,month:mo,classId:c});}catch(e){say('reportMsg','Gagal menyimpan: '+(e.code?' '+e.code+' — ':'')+e.message);}finally{btn.disabled=false;}};
+}async function teacherReportsView(){
+const c=profile.classId;let selected='';
+const [rs,ss,at]=await Promise.all([all('monthlyReports'),students(true),all('attendance')]);
+const mine=rs.filter(x=>x.classId===c).sort((a,b)=>(b.month||'').localeCompare(a.month||''));
+show(`<h2>Lihat dan Unduh Laporan Bulanan</h2><div class="panel"><label>Pilih bulan laporan</label><select id="teacherReportMonth"><option value="">Pilih bulan</option>${mine.map(x=>`<option value="${esc(x.month)}">${esc(x.month)}</option>`).join('')}</select><div id="teacherReportDetail"><p class="empty">Pilih bulan untuk melihat laporan.</p></div></div>`);
+$('teacherReportMonth').onchange=()=>{const x=mine.find(r=>r.month===$('teacherReportMonth').value);if(!x)return;const roster=rosterFor(x,ss),boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan'),monthRows=at.filter(a=>a.classId===c&&(a.date||'').startsWith(x.month||''));const counts={};roster.forEach(s=>counts[s.studentId]={name:s.name,h:0,t:0,i:0,a:0});monthRows.forEach(a=>{const z=counts[a.studentId];if(!z)return;if(a.status==='Hadir')z.h++;else if(a.status==='Telat')z.t++;else if(a.status==='Izin'||a.status==='Sakit')z.i++;else if(a.status==='Tidak Hadir')z.a++;});const total=monthRows.length,present=monthRows.filter(a=>a.status==='Hadir'||a.status==='Telat').length,pct=total?Math.round(present/total*100):0;const recap=Object.values(counts).map(z=>`<tr><td>${esc(z.name)}</td><td>${z.h}</td><td>${z.t}</td><td>${z.i}</td><td>${z.a}</td></tr>`).join('');const isP=c==='pranikah'||x.reportType==='pranikah';$('teacherReportDetail').innerHTML=`<h3>${esc(x.month)} · ${esc(clsName(c))}</h3><p>Guru: <b>${esc(x.teacherName||profile.name||'-')}</b></p><div class="grid"><div class="stat"><b>${monthRows.length?pct+'%':'—'}</b>Persentase kehadiran</div><div class="stat"><b>${isP?(x.attendancePct??'—')+'%':(x.achievement??0)+'%'}</b>${isP?'Kehadiran laporan':'Pencapaian materi'}</div><div class="stat"><b>${boys.length}</b>Santri laki-laki</div><div class="stat"><b>${girls.length}</b>Santri perempuan</div></div>${isP?`<h3>Kegiatan Mingguan</h3>${[1,2,3,4,5].map(n=>`<p><b>Minggu ke-${n}:</b> ${esc((x.weeklyActivities||{})[String(n)]||'-')}</p>`).join('')}<p><b>Tambahan:</b> ${esc(x.extra||'-')}</p>`:`<p>Pertemuan terlaksana: <b>${x.actualMeetings||0}</b></p><h3>Materi yang disampaikan</h3>${materialFields.map(([k,n])=>`<p><b>${n}:</b> ${esc((x.materialDetails||{})[k]||'-')}</p>`).join('')}`}<p><b>Kendala dan Catatan:</b> ${esc(x.notes||'-')}</p><h3>Rekap Presensi Setiap Santri</h3><div style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Nama santri</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Tidak Hadir</th></tr></thead><tbody>${recap}</tbody></table></div><button id="downloadTeacherReport">Cetak / Unduh PDF</button>`;$('downloadTeacherReport').onclick=()=>printPdf({...x,attendanceRecap:Object.values(counts),monthlyAttendancePct:pct},roster);};
 }
-function rosterFor(x,current){return Array.isArray(x.rosterSnapshot)?x.rosterSnapshot:current.filter(s=>s.classId===x.classId).map(s=>({studentId:s.id,name:s.name,gender:s.gender}))}
-function printPdf(x,roster){const boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan'),d=x.materialDetails||{};const rows=materialFields.map(([k,n])=>`<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>`).join(''),list=a=>a.length?a.map(s=>`<li>${esc(s.name)}</li>`).join(''):'<li>-</li>';const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak PDF.');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Laporan ${esc(x.month)}</title><style>body{font:12px Arial;margin:25px;line-height:1.5}h1,h2{text-align:center;color:#700d32}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:7px;text-align:left}th{background:#f5e7ed}.meta{padding:10px;border:1px solid #aaa}@page{size:A4;margin:15mm}</style></head><body><h1>PRESENSI GENERUS SS1</h1><h2>LAPORAN KEGIATAN BULANAN</h2><div class="meta">Bulan: ${esc(x.month)}<br>Guru: ${esc(x.teacherName||'-')}<br>Kelas: ${esc(clsName(x.classId))}<br>Pertemuan: ${x.actualMeetings||0}<br>Pencapaian materi: ${x.achievement||0}%</div><h3>Santri laki-laki (${boys.length})</h3><ul>${list(boys)}</ul><h3>Santri perempuan (${girls.length})</h3><ul>${list(girls)}</ul><h3>Materi</h3><table>${rows}</table><h3>Kendala dan catatan</h3><p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
 
-/* Arsip laporan bulanan khusus Guru */
-async function teacherReportsView(){
-const c=profile.classId;
-const[rs,ss,att]=await Promise.all([
-all('monthlyReports'),
-students(true),
-all('attendance')
-]);
-const reports=rs.filter(x=>x.classId===c&&(!x.teacherUid||x.teacherUid===user.uid)).sort((a,b)=>(b.month||'').localeCompare(a.month||''));
-const attendance=att.filter(a=>a.classId===c);
-const currentStudents=ss.filter(s=>s.classId===c);
-show(`<h2>Lihat & Unduh Laporan Bulanan</h2>
-<div class="panel">
-<p><span class="pill">${esc(clsName(c))}</span></p>
-<label>Pilih bulan laporan</label>
-<select id="teacherReportMonth">
-${reports.map(x=>`<option value="${esc(x.id)}">${esc(x.month||x.id)}</option>`).join('')}
-</select>
-<div id="teacherReportDetail"></div>
-</div>`);
-if(!reports.length){
-$('teacherReportDetail').innerHTML='<p class="empty">Belum ada laporan bulanan yang tersimpan untuk kelas ini.</p>';
-$('teacherReportMonth').disabled=true;
-return;
+async function dailyJournalView(){
+const c=profile.classId,fields=[['writing','Menulis / Makna'],['reading','Bacaan'],['memorization','Hafalan (Asmaul Husna, surat, doa, dalil)'],['practice','Praktik Ibadah / 29 Karakter'],['followup','Materi yang Perlu Dilanjutkan / PR']];let chosen=today(),editing='';
+$('view').insertAdjacentHTML('beforeend',`<h2>Materi Harian</h2><p><span class="pill">${esc(clsName(c))}</span></p><div class="panel"><h3>Jurnal Mengajar</h3><label>Tanggal pertemuan</label><input id="journalDate" type="date" value="${chosen}" max="${today()}"><div class="muted">Catatan ini berdiri sendiri dan tidak masuk ke laporan bulanan.</div>${fields.map(([k,n])=>`<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary><b>${n}</b></summary><textarea id="journal_${k}" placeholder="Catat ${n.toLowerCase()}..."></textarea></details>`).join('')}<button id="saveJournal">Simpan Materi Harian</button><div id="journalMsg" class="status hidden"></div></div><div class="panel"><h3>Riwayat Materi Harian</h3><div class="row"><div><label>Bulan</label><input id="journalMonth" type="month" value="${monthNow()}"></div><div><label>Tahun</label><input id="journalYear" type="number" value="${today().slice(0,4)}"></div></div><div id="journalHistory"></div></div>`);
+async function loadDate(){chosen=$('journalDate').value;const id=c+'_'+chosen,r=await getDoc(doc(db,'dailyMaterials',id)),d=r.exists()?r.data():{};editing=r.exists()?id:'';fields.forEach(([k])=>$('journal_'+k).value=(d.details||{})[k]||'');$('saveJournal').textContent=r.exists()?'Perbarui Catatan Tanggal Ini':'Simpan Materi Harian';}
+async function history(){const mo=$('journalMonth').value,yr=$('journalYear').value;const snap=await getDocs(query(collection(db,'dailyMaterials'),where('classId','==',c)));const records=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date&&((mo&&x.date.startsWith(mo))||(!mo&&x.date.startsWith(yr)))).sort((a,b)=>b.date.localeCompare(a.date));$('journalHistory').innerHTML=records.map(x=>`<details class="listitem"><summary><b>${esc(new Date(x.date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b><br><small>${esc((Object.values(x.details||{}).find(v=>v)||'Belum ada ringkasan').slice(0,90))}</small></summary>${fields.map(([k,n])=>`<p><b>${n}:</b> ${esc((x.details||{})[k]||'-')}</p>`).join('')}<button class="secondary" data-journal-edit="${esc(x.date)}">Edit Catatan Ini</button></details>`).join('')||'<p class="empty">Belum ada riwayat untuk periode ini.</p>';document.querySelectorAll('[data-journal-edit]').forEach(b=>b.onclick=async()=>{$('journalDate').value=b.dataset.journalEdit;await loadDate();window.scrollTo({top:0,behavior:'smooth'});});}
+$('journalDate').onchange=loadDate;$('journalMonth').onchange=history;$('journalYear').onchange=history;$('saveJournal').onclick=async()=>{const date=$('journalDate').value;if(!date)return alert('Pilih tanggal.');const details=Object.fromEntries(fields.map(([k])=>[k,$('journal_'+k).value.trim()]));const id=c+'_'+date;try{await setDoc(doc(db,'dailyMaterials',id),{classId:c,date,details,teacherUid:user.uid,teacherName:profile.name||'',updatedAt:serverTimestamp(),...(editing?{}:{createdAt:serverTimestamp()})},{merge:true});say('journalMsg','Materi Harian berhasil disimpan.');await loadDate();await history();}catch(e){say('journalMsg','Gagal menyimpan: '+e.message);}};
+await loadDate();await history();
 }
-function render(){
-const x=reports.find(r=>r.id===$('teacherReportMonth').value)||reports[0];
-const roster=rosterFor(x,currentStudents);
-const monthRows=attendance.filter(a=>(a.date||'').startsWith(x.month||''));
-const totals={H:0,I:0,T:0,A:0,S:0};
-const byStudent={};
-roster.forEach(s=>byStudent[s.studentId||s.id]={H:0,I:0,T:0,A:0,S:0,total:0});
-monthRows.forEach(a=>{
-const key=a.studentId;
-if(!byStudent[key])return;
-const status=a.status;
-let k=status==='Hadir'?'H':status==='Izin'?'I':status==='Telat'?'T':status==='Tidak Hadir'?'A':status==='Sakit'?'S':'';
-if(!k)return;
-byStudent[key][k]++;
-byStudent[key].total++;
-totals[k]++;
-});
-const total=Object.values(totals).reduce((a,b)=>a+b,0);
-const pct=total?Math.round((totals.H+totals.T)/total*100):0;
-const attendanceRows=roster.map(s=>{
-const r=byStudent[s.studentId||s.id]||{H:0,I:0,T:0,A:0,S:0,total:0};
-const p=r.total?Math.round((r.H+r.T)/r.total*100):null;
-return `<tr><td>${esc(s.name||'-')}</td><td>${r.H}</td><td>${r.I}</td><td>${r.T}</td><td>${r.A+r.S}</td><td>${r.total}</td><td><b>${p===null?'—':p+'%'}</b></td></tr>`;
-}).join('');
-const d=x.materialDetails||{};
-$('teacherReportDetail').innerHTML=`
-<h3>Ringkasan Laporan</h3>
-<div class="grid">
-<div class="stat"><b>${roster.length}</b>Santri dalam daftar laporan</div>
-<div class="stat"><b>${x.actualMeetings||0}</b>Pertemuan terlaksana</div>
-<div class="stat"><b>${pct}%</b>Kehadiran kelas</div>
-<div class="stat"><b>${x.achievement||0}%</b>Pencapaian materi</div>
-</div>
-<div class="listitem">Nama guru <b style="float:right">${esc(x.teacherName||profile.name||'-')}</b></div>
-<div class="listitem">Kelas <b style="float:right">${esc(clsName(x.classId))}</b></div>
-<div class="listitem">Bulan <b style="float:right">${esc(x.month||'-')}</b></div>
-<h3>Materi yang Disampaikan</h3>
-${materialFields.map(([k,n])=>`<div class="listitem"><b>${esc(n)}</b><p style="white-space:pre-wrap;margin:6px 0">${esc(d[k]||'-')}</p></div>`).join('')}
-<h3>Persentase Kehadiran Kelas</h3>
-<div class="stat"><b>${pct}%</b>Hadir dan Telat dibanding seluruh catatan presensi</div>
-<div class="grid">
-<div class="stat"><b>${totals.H}</b>Hadir</div><div class="stat"><b>${totals.I}</b>Izin</div>
-<div class="stat"><b>${totals.T}</b>Telat</div><div class="stat"><b>${totals.A+totals.S}</b>Tidak hadir / Sakit</div>
-</div>
-<h3>Persentase Kehadiran Setiap Santri</h3>
-<div style="overflow-x:auto"><table style="width:100%;white-space:nowrap">
-<thead><tr><th>Nama Santri</th><th>H</th><th>I</th><th>T</th><th>A/S</th><th>Total</th><th>%</th></tr></thead>
-<tbody>${attendanceRows||'<tr><td colspan="7">Belum ada data presensi.</td></tr>'}</tbody>
-</table></div>
-<p class="muted">H = Hadir, I = Izin, T = Telat, A = Tidak Hadir, S = Sakit (catatan lama). Telat dihitung sebagai hadir. Hari tanpa catatan tidak dihitung sebagai tidak hadir.</p>
-<h3>Kendala dan Catatan</h3>
-<p style="white-space:pre-wrap">${esc(x.notes||'Tidak ada catatan.')}</p>
-<button id="downloadTeacherReport">Cetak / Unduh PDF</button>`;
-$('downloadTeacherReport').onclick=()=>printTeacherReportPdf(x,roster,byStudent,totals,pct,attendanceRows);
+
+function rosterFor(x,current){return Array.isArray(x.rosterSnapshot)?x.rosterSnapshot:current.filter(s=>s.classId===x.classId).map(s=>({studentId:s.id,name:s.name,gender:s.gender}))}
+function printTeacherReportPdf(x,roster,stats){
+ const boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan'),d=x.materialDetails||{},isP=x.classId==='pranikah'||x.reportType==='pranikah';
+ const materialRows=materialFields.map(([k,n])=>`<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>`).join('');
+ const rosterList=(arr)=>arr.length?arr.map(s=>`<li>${esc(s.name||'-')}</li>`).join(''):'<li>-</li>';
+ const reportRows=isP?[1,2,3,4,5].map(n=>`<tr><th>Pertemuan Minggu Ke-${n}</th><td>${esc((x.weeklyActivities||{})[String(n)]||'-')}</td></tr>`).join(''):materialRows;
+ const attendanceRows=stats.recap.map(z=>`<tr><td>${esc(z.name)}</td><td>${z.h}</td><td>${z.t}</td><td>${z.i}</td><td>${z.sk}</td><td>${z.a}</td><td>${z.total}</td><td>${z.pct===null?'—':z.pct+'%'}</td></tr>`).join('');
+ const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk membuat PDF.');
+ w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan ${esc(x.month)}</title><style>body{font:12px Arial,sans-serif;line-height:1.5;color:#24151b;margin:20px}h1,h2{text-align:center;color:#700d32;margin:5px}h3{color:#700d32;margin:18px 0 7px}table{width:100%;border-collapse:collapse;margin:8px 0 14px}td,th{border:1px solid #bdaab1;padding:7px;text-align:left;vertical-align:top}th{background:#f5e7ed}.meta,.summary{border:1px solid #cdbac2;padding:10px;border-radius:7px;margin:12px 0}.summary{background:#fbf3f6}.cols{display:flex;gap:20px}.cols>div{flex:1}.muted{color:#66545b}@page{size:A4;margin:14mm}tr{break-inside:avoid}</style></head><body><h1>PRESENSI GENERUS SS1</h1><h2>LAPORAN KEGIATAN BULANAN</h2><div class="meta">Bulan: ${esc(x.month)}<br>Guru: ${esc(x.teacherName||profile.name||'-')}<br>Kelas: ${esc(clsName(x.classId))}<br>${isP?'Kehadiran pada laporan: '+(x.attendancePct??'-')+'%':'Pertemuan terlaksana: '+(x.actualMeetings||0)+' kali<br>Pencapaian materi: '+(x.achievement??0)+'%'}</div><h3>1. Data Santri</h3><p>Laki-laki: <b>${boys.length}</b> · Perempuan: <b>${girls.length}</b> · Total: <b>${roster.length}</b></p><div class="cols"><div><b>Daftar Santri Laki-laki</b><ol>${rosterList(boys)}</ol></div><div><b>Daftar Santri Perempuan</b><ol>${rosterList(girls)}</ol></div></div><h3>2. ${isP?'Kegiatan Mingguan':'Materi yang Disampaikan'}</h3><table>${reportRows}</table>${isP?`<h3>Tambahan</h3><p>${esc(x.extra||'-').replace(/\n/g,'<br>')}</p>`:''}<h3>3. Rekap Kehadiran</h3><div class="summary"><b>Persentase Kehadiran Kelas: ${stats.pct===null?'Belum ada catatan':stats.pct+'%'}</b><br>Hadir termasuk Telat: ${stats.present} dari ${stats.total} catatan presensi yang tersedia.<br><span class="muted">Telat dihitung hadir. Hari/pertemuan tanpa catatan tidak dihitung sebagai tidak hadir.</span></div><table><thead><tr><th>Nama Santri</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th>Total</th><th>% Hadir</th></tr></thead><tbody>${attendanceRows||'<tr><td colspan="8">Belum ada catatan presensi.</td></tr>'}</tbody></table><p class="muted">H = Hadir · T = Telat · I = Izin · S = Sakit (catatan lama) · A = Tidak Hadir. Persentase tiap santri dihitung dari catatan yang tersedia.</p><h3>4. Kendala dan Catatan</h3><p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+ w.document.close();
 }
-$('teacherReportMonth').onchange=render;
-render();
-}
-function printTeacherReportPdf(x,roster,byStudent,totals,pct){
-const d=x.materialDetails||{};
-const materialRows=materialFields.map(([k,n])=>`<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>`).join('');
-const attendanceRows=roster.map(s=>{
-const r=byStudent[s.studentId||s.id]||{H:0,I:0,T:0,A:0,S:0,total:0};
-const p=r.total?Math.round((r.H+r.T)/r.total*100):null;
-return `<tr><td>${esc(s.name||'-')}</td><td>${r.H}</td><td>${r.I}</td><td>${r.T}</td><td>${r.A+r.S}</td><td>${r.total}</td><td>${p===null?'—':p+'%'}</td></tr>`;
-}).join('');
-const w=window.open('','_blank');
-if(!w)return alert('Izinkan pop-up untuk mencetak atau menyimpan PDF.');
-w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan ${esc(x.month)}</title>
-<style>
-body{font:11px Arial,sans-serif;line-height:1.5;color:#222;margin:20px}
-h1,h2{text-align:center;color:#700d32;margin:5px}
-h3{color:#700d32;margin:18px 0 7px}
-.meta{border:1px solid #aaa;padding:10px;margin:15px 0}
-table{width:100%;border-collapse:collapse;margin:8px 0}
-th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top}
-th{background:#f5e7ed}
-.summary{display:flex;gap:8px;margin:10px 0}
-.summary div{border:1px solid #ddd;padding:9px;flex:1}
-@page{size:A4;margin:14mm}
-</style></head><body>
-<h1>PRESENSI GENERUS SS1</h1><h2>LAPORAN KEGIATAN BULANAN</h2>
-<div class="meta">
-Bulan: <b>${esc(x.month||'-')}</b><br>
-Nama Guru: <b>${esc(x.teacherName||profile.name||'-')}</b><br>
-Kelas: <b>${esc(clsName(x.classId))}</b><br>
-Jumlah Santri: <b>${roster.length}</b><br>
-Pertemuan Terlaksana: <b>${x.actualMeetings||0}</b><br>
-Persentase Pencapaian Materi: <b>${x.achievement||0}%</b><br>
-Persentase Kehadiran Kelas: <b>${pct}%</b>
-</div>
-<h3>Materi yang Disampaikan</h3><table>${materialRows}</table>
-<h3>Rekap Kehadiran Kelas</h3>
-<p>Hadir: ${totals.H} · Izin: ${totals.I} · Telat: ${totals.T} · Tidak Hadir/Sakit: ${totals.A+totals.S}</p>
-<h3>Rincian Kehadiran Setiap Santri</h3>
-<table><thead><tr><th>Nama Santri</th><th>H</th><th>I</th><th>T</th><th>A/S</th><th>Total</th><th>%</th></tr></thead><tbody>${attendanceRows}</tbody></table>
-<p><b>Keterangan:</b> H = Hadir, I = Izin, T = Telat, A = Tidak Hadir, S = Sakit (catatan lama). Telat dihitung sebagai hadir. Hari tanpa catatan tidak dihitung sebagai tidak hadir.</p>
-<h3>Kendala dan Catatan</h3><p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p>
-<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-</body></html>`);
-w.document.close();
-}async function reportsView(){
+function printPdf(x,roster){const boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan'),d=x.materialDetails||{},isP=x.classId==='pranikah'||x.reportType==='pranikah';const rows=materialFields.map(([k,n])=>`<tr><th>${esc(n)}</th><td>${esc(d[k]||'-').replace(/\n/g,'<br>')}</td></tr>`).join(''),list=a=>a.length?a.map(s=>`<li>${esc(s.name)}</li>`).join(''):'<li>-</li>';const weekly=isP?[1,2,3,4,5].map(n=>`<tr><th>Pertemuan Minggu Ke-${n}</th><td>${esc((x.weeklyActivities||{})[String(n)]||'-')}</td></tr>`).join(''):'';const recap=x.attendanceRecap?`<h3>Rekap Presensi Setiap Santri</h3><table><tr><th>Nama Santri</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Tidak Hadir</th></tr>${x.attendanceRecap.map(z=>`<tr><td>${esc(z.name)}</td><td>${z.h}</td><td>${z.t}</td><td>${z.i}</td><td>${z.a}</td></tr>`).join('')}</table>`:'';const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak PDF.');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Laporan ${esc(x.month)}</title><style>body{font:12px Arial;margin:25px;line-height:1.5}h1,h2{text-align:center;color:#700d32}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:7px;text-align:left}th{background:#f5e7ed}.meta{padding:10px;border:1px solid #aaa}@page{size:A4;margin:15mm}</style></head><body><h1>PRESENSI GENERUS SS1</h1><h2>LAPORAN KEGIATAN BULANAN</h2><div class="meta">Bulan: ${esc(x.month)}<br>Guru: ${esc(x.teacherName||'-')}<br>Kelas: ${esc(clsName(x.classId))}<br>${isP?`Persentase Kehadiran: ${x.attendancePct??'-'}%`:`Pertemuan: ${x.actualMeetings||0}<br>Pencapaian materi: ${x.achievement||0}%`}</div><h3>Santri laki-laki (${boys.length})</h3><ul>${list(boys)}</ul><h3>Santri perempuan (${girls.length})</h3><ul>${list(girls)}</ul><h3>${isP?'Kegiatan Mingguan':'Materi'}</h3><table>${isP?weekly:rows}</table>${isP?`<h3>Tambahan</h3><p>${esc(x.extra||'-').replace(/\n/g,'<br>')}</p>`:''}<h3>Kendala dan catatan</h3><p>${esc(x.notes||'-').replace(/\n/g,'<br>')}</p>${recap}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+
+async function reportsView(){
 const[rs,ss]=await Promise.all([all('monthlyReports'),students(true)]);rs.sort((a,b)=>(b.month||'').localeCompare(a.month||''));show(`<h2>Laporan Bulanan</h2><div class="panel"><label>Filter bulan</label><select id="reportFilter"><option value="">Semua bulan</option>${[...new Set(rs.map(x=>x.month))].sort().reverse().map(m=>`<option>${esc(m)}</option>`).join('')}</select><label>Filter kelas</label><select id="classFilter"><option value="">Semua kelas</option>${options()}</select><div id="reportsList"></div></div>`);
-function render(){const mo=$('reportFilter').value,c=$('classFilter').value,arr=rs.filter(x=>(!mo||x.month===mo)&&(!c||x.classId===c));$('reportsList').innerHTML=arr.map(x=>{const roster=rosterFor(x,ss),boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan');return `<div class="panel"><h3>${esc(x.month)} · ${esc(clsName(x.classId))}</h3><p>Guru: <b>${esc(x.teacherName||'-')}</b> · Pertemuan: ${x.actualMeetings||0} · Pencapaian: ${x.achievement||0}%</p><p>Laki-laki: ${boys.length} · Perempuan: ${girls.length}</p><details><summary>Lihat nama santri dan materi</summary><p><b>Santri laki-laki:</b> ${boys.map(s=>esc(s.name)).join(', ')||'-'}</p><p><b>Santri perempuan:</b> ${girls.map(s=>esc(s.name)).join(', ')||'-'}</p>${materialFields.map(([k,n])=>`<p><b>${n}:</b> ${esc((x.materialDetails||{})[k]||'-')}</p>`).join('')}<p><b>Catatan:</b> ${esc(x.notes||'-')}</p></details><div class="actions"><button class="secondary" data-print="${x.id}">Cetak / PDF</button></div></div>`}).join('')||'<p class="empty">Belum ada laporan.</p>';document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{const x=rs.find(r=>r.id===b.dataset.print);printPdf(x,rosterFor(x,ss))})}
+function render(){const mo=$('reportFilter').value,c=$('classFilter').value,arr=rs.filter(x=>(!mo||x.month===mo)&&(!c||x.classId===c));$('reportsList').innerHTML=arr.map(x=>{const roster=rosterFor(x,ss),boys=roster.filter(s=>s.gender==='Laki-laki'),girls=roster.filter(s=>s.gender==='Perempuan');return `<div class="panel"><h3>${esc(x.month)} · ${esc(clsName(x.classId))}</h3><p>Guru: <b>${esc(x.teacherName||'-')}</b> · Pertemuan: ${x.actualMeetings||0} · ${x.classId==='pranikah'?'Kehadiran: '+(x.attendancePct??0)+'%':'Pencapaian: '+(x.achievement||0)+'%'}</p><p>Laki-laki: ${boys.length} · Perempuan: ${girls.length}</p><details><summary>Lihat nama santri dan materi</summary><p><b>Santri laki-laki:</b> ${boys.map(s=>esc(s.name)).join(', ')||'-'}</p><p><b>Santri perempuan:</b> ${girls.map(s=>esc(s.name)).join(', ')||'-'}</p>${x.classId==='pranikah'?`<h4>Kegiatan Mingguan</h4>${[1,2,3,4,5].map(n=>`<p><b>Minggu ke-${n}:</b> ${esc((x.weeklyActivities||{})[String(n)]||'-')}</p>`).join('')}<p><b>Persentase Kehadiran:</b> ${x.attendancePct??'-'}%</p><p><b>Tambahan:</b> ${esc(x.extra||'-')}</p>`:materialFields.map(([k,n])=>`<p><b>${n}:</b> ${esc((x.materialDetails||{})[k]||'-')}</p>`).join('')}<p><b>Catatan:</b> ${esc(x.notes||'-')}</p></details><div class="actions"><button class="secondary" data-print="${x.id}">Cetak / PDF</button></div></div>`}).join('')||'<p class="empty">Belum ada laporan.</p>';document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{const x=rs.find(r=>r.id===b.dataset.print);printPdf(x,rosterFor(x,ss))})}
 $('reportFilter').onchange=render;$('classFilter').onchange=render;render();
 }
 async function percentView(){
@@ -496,7 +371,7 @@ return{label:shortMonths[i],value:records.length?Math.round(present/records.leng
 const filled=data.filter(p=>p.value!==null),avg=filled.length?Math.round(filled.reduce((s,p)=>s+p.value,0)/filled.length):null;
 $('percentResult').innerHTML=`<h3>Grafik Persentase Presensi Kelas · ${year}</h3><p class="muted">${esc(group)}</p>${chart(data,'#941447')}<div class="grid"><div class="stat"><b>${avg===null?'—':avg+'%'}</b>Rata-rata bulan yang memiliki data</div><div class="stat"><b>${filled.length}/12</b>Bulan dengan data</div></div><h3>Rincian Presensi Kelas per Bulan</h3>${data.map(p=>`<div class="listitem"><b>${p.label}</b><span style="float:right">${p.value===null?'Belum ada data':p.value+'%'}</span><div class="track"><div class="fill" style="width:${p.value||0}%"></div></div><small>${p.count} catatan presensi · ${p.present} hadir (termasuk telat)</small></div>`).join('')}<p class="muted">Persentase dihitung dari jumlah Hadir dan Telat dibanding seluruh catatan presensi pada bulan tersebut. Bulan tanpa data tidak dihitung sebagai 0%.</p>`;
 }else{
-const data=Array.from({length:12},(_,i)=>{const mo=year+'-'+String(i+1).padStart(2,'0'),r=yearReports.filter(x=>x.month===mo);return{label:shortMonths[i],value:r.length?r.reduce((s,x)=>s+Number(x.achievement||0),0)/r.length:null,count:r.length}});
+const data=Array.from({length:12},(_,i)=>{const mo=year+'-'+String(i+1).padStart(2,'0'),r=yearReports.filter(x=>x.month===mo&&x.classId!=='pranikah');return{label:shortMonths[i],value:r.length?r.reduce((s,x)=>s+Number(x.achievement||0),0)/r.length:null,count:r.length}});
 const filled=data.filter(p=>p.value!==null),avg=filled.length?Math.round(filled.reduce((s,p)=>s+p.value,0)/filled.length):null;
 $('percentResult').innerHTML=`<h3>Grafik Persentase Materi · ${year}</h3><p class="muted">${esc(group)}</p>${chart(data,'#b7791f')}<div class="grid"><div class="stat"><b>${avg===null?'—':avg+'%'}</b>Rata-rata bulan yang memiliki data</div><div class="stat"><b>${filled.length}/12</b>Bulan dengan data</div></div><h3>Rincian Pencapaian Materi</h3>${data.map(p=>`<div class="listitem"><b>${p.label}</b><span style="float:right">${p.value===null?'Belum ada data':Math.round(p.value)+'%'}</span><div class="track"><div class="fill" style="width:${p.value||0}%;background:linear-gradient(90deg,#a16207,#d9b56d)"></div></div><small>${p.count} laporan bulanan</small></div>`).join('')}<p class="muted">Persentase materi dihitung dari rata-rata pencapaian materi yang diisi Guru. Bulan tanpa laporan tidak dihitung sebagai 0%.</p>`;
 }
